@@ -240,15 +240,15 @@ def parse_platebid(data, now):
         iso = (a.get("transfer_deadline") or {}).get("iso")
         if iso:
             try:
-                td = parse_tw_time(iso).isoformat()
+                td = parse_tw_time(iso).astimezone(timezone.utc).isoformat()
             except (TypeError, ValueError):
                 td = None
         out.append({
             "type": t,
             "office": normalize_office(a.get("office", "")),
             "plates": plates,
-            "start": start.isoformat(),
-            "end": end.isoformat(),
+            "start": start.astimezone(timezone.utc).isoformat(),
+            "end": end.astimezone(timezone.utc).isoformat(),
             "transferDeadline": td,
         })
     return out, skipped
@@ -290,22 +290,58 @@ def fetch_platebid_auctions(now):
     return parse_platebid(fetch_platebid_data(), now)
 
 
+PLATE_NO_RE = re.compile(r"^([A-Z0-9]+)-(\d+)$")
+
+
+def plate_spans(plates):
+    """把公告的號碼欄位拆成（代碼, 起, 迄）清單。
+    'EBP-2299, EBP-8879' 拆成兩段單號，'EBP-0061~EBP-5506' 是一段範圍；看不懂的格式整段保留（起迄為 None）。"""
+    spans = []
+    for part in re.split(r"[,，、\s]+", str(plates).upper().replace("～", "~")):
+        if not part:
+            continue
+        a, _, b = part.partition("~")
+        ma, mb = PLATE_NO_RE.match(a), PLATE_NO_RE.match(b or a)
+        if not ma or not mb or ma.group(1) != mb.group(1):
+            spans.append((part, None, None))
+            continue
+        lo, hi = int(ma.group(2)), int(mb.group(2))
+        spans.append((ma.group(1), min(lo, hi), max(lo, hi)))
+    return spans
+
+
 def merge_auctions(primary, extra):
-    """把 extra 的公告併進 primary，去掉重複（同車種、同監理站、同競標期間、同號碼範圍）。primary 優先。
+    """把 extra 的公告併進 primary，去掉重複。primary 優先。
+    同車種、同監理站、同競標期間（換算成同一時刻再比，不看時區寫法），而且 extra 的每個號碼都已在 primary 裡，就算重複。
+    car16 會把同一次公告的幾個號碼寫成一筆（'EBP-2299, EBP-8879'），platebid 則拆成好幾筆，所以要逐號比對。
     回傳（合併後清單, 實際補進來的筆數）。"""
-    def key(a):
-        return (a["type"], a["office"], a["plates"].replace(" ", "").upper(), a["start"], a["end"])
-    seen = {key(a) for a in primary}
+    def slot(a):
+        return (a["type"], a["office"], parse_time(a["start"]), parse_time(a["end"]))
+
+    def covered(span, have):
+        code, lo, hi = span
+        if lo is None:
+            return span in have
+        return any(c == code and l is not None and l <= lo and hi <= h for c, l, h in have)
+
+    cover = {}
+    for a in primary:
+        cover.setdefault(slot(a), []).extend(plate_spans(a["plates"]))
     merged, added = list(primary), 0
     for a in extra:
-        k = key(a)
-        if k in seen:
+        have = cover.setdefault(slot(a), [])
+        spans = plate_spans(a["plates"])
+        if spans and all(covered(sp, have) for sp in spans):
             continue
-        seen.add(k)
+        have.extend(spans)
         merged.append(a)
         added += 1
-    merged.sort(key=lambda a: (a["start"], a["office"], a["plates"]))
+    merged.sort(key=lambda a: (parse_time(a["start"]), a["office"], a["plates"]))
     return merged, added
+
+
+# 資料的產生方式有改（例如標牌合併規則）時把這個值加 1，下一輪就會重建，不必等 car16 或 platebid 更新。
+BUILD_REV = "2"
 
 
 def source_signature():
@@ -318,7 +354,7 @@ def source_signature():
         pb = platebid_sig(fetch_platebid_data())
     except Exception:
         pb = ""
-    return f'{d["data"].get("updatedTime")}|{a["data"].get("updatedTime")}|{pb}'
+    return f'{d["data"].get("updatedTime")}|{a["data"].get("updatedTime")}|{pb}|r{BUILD_REV}'
 
 
 def taipei_date(iso):
