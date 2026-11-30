@@ -575,7 +575,13 @@ a { color: inherit }
 .ap { display: inline-flex; align-items: center; gap: 8px }
 .ap .plate { width: 124px }
 .tilde { font-size: 16px; color: var(--muted) }
-.auc-time { margin: 0; font-size: 13px; color: var(--muted) }
+.auc-time { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; font-size: 13px; color: var(--muted) }
+.auc { position: relative; transition: border-color .15s }
+.auc:hover { border-color: var(--line2) }
+.auc.live:hover { border-color: rgba(255, 92, 114, .85) }
+.auc-go { font-weight: 700; color: var(--text) }
+.auc-hit { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 14px; background: transparent; cursor: pointer }
+.auc-hit:focus-visible { outline: 2px solid var(--text); outline-offset: 2px }
 
 .btn {
   display: inline-flex;
@@ -746,6 +752,16 @@ a { color: inherit }
 .pd-all { margin: 2px 0 4px; padding: 0; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px }
 .how .pd-none { font-size: 13px }
 .pd .sheet-actions { margin-bottom: 4px }
+.ad-plates { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 14px; margin: 16px 0 12px }
+.how .ad-st.on { color: var(--red-text) }
+.how .ad-sum { margin: 0 0 4px; color: var(--text) }
+.bids { width: 100%; margin: 0 0 8px; border-collapse: collapse; font-variant-numeric: tabular-nums }
+.bids th { padding: 6px 0; border-bottom: 1px solid var(--line2); font-size: 12px; font-weight: 600; text-align: right; color: var(--muted) }
+.bids td { padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--num); font-size: 17px; font-weight: 600; text-align: right; color: var(--text) }
+.bids th:first-child, .bids td:first-child { text-align: left }
+.bids td:first-child { letter-spacing: .04em }
+.how .ad-src { font-size: 12px; color: var(--faint) }
+.ad-src a { color: inherit }
 
 .totop {
   position: fixed;
@@ -952,6 +968,17 @@ a { color: inherit }
       <button class="x" id="pdClose" type="button" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="how pd" id="pdBody"></div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="aucSheet" aria-labelledby="adTitle">
+  <div class="sheet-in">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="adTitle">標牌</h2>
+      <button class="x" id="adClose" type="button" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="how pd" id="adBody"></div>
   </div>
 </dialog>
 
@@ -1249,6 +1276,8 @@ function typeMeta(t) {
 const loading = {};
 
 let items = [], auctions = [], removed = [], counts = {};
+let aucShown = [], aucCur = null, aucTimer = 0;
+const bidCache = new Map;
 let byPlate = new Map, goneByPlate = new Map;
 let loaded = false;
 let currentList = [], shown = 0, keepShown = 0;
@@ -1391,7 +1420,8 @@ function normalizeAuctions(data) {
     office: String(a.office),
     plates: String(a.plates),
     start: Date.parse(a.start),
-    end: Date.parse(a.end)
+    end: Date.parse(a.end),
+    transfer: Date.parse(a.transferDeadline) || 0
   }));
 }
 
@@ -1730,7 +1760,95 @@ function renderBid() {
   $("bidSummary").innerHTML = loaded ? countHTML(live, "筆競標中") + `<span class="nw">${fmtN(list.length - live)} 筆即將開始</span>` : "讀取中…";
   $("bidEmpty").hidden = !loaded || list.length > 0;
   $("bidEmpty").textContent = !items.length ? "還沒有資料，請稍後重新整理網頁。" : `目前沒有${state.type}的標牌公告。`;
-  $("aucList").innerHTML = list.map(a => `<li class="auc${a.live ? " live" : ""}"><div class="auc-top"><span class="status">${a.live ? "競標中" : "即將開始"}</span><span class="auc-office">${esc(a.office)}</span><span class="auc-left">${relTime(a, now)}</span></div><div class="auc-plates">${auctionPlates(a)}</div><p class="auc-time">${fmtTime(a.start)} ～ ${fmtTime(a.end)}</p></li>`).join("");
+  aucShown = list;
+  $("aucList").innerHTML = list.map((a, i) => `<li class="auc${a.live ? " live" : ""}"><div class="auc-top"><span class="status">${a.live ? "競標中" : "即將開始"}</span><span class="auc-office">${esc(a.office)}</span><span class="auc-left">${relTime(a, now)}</span></div><div class="auc-plates">${auctionPlates(a)}</div><p class="auc-time"><span>${fmtTime(a.start)} ～ ${fmtTime(a.end)}</span><span class="auc-go" aria-hidden="true">${a.live ? "看出價" : "看詳細"} ›</span></p><button class="auc-hit" type="button" data-i="${i}" aria-label="${esc(a.office)}${a.live ? "競標中" : "即將開始"}，看${a.live ? "出價" : "詳細"}"></button></li>`).join("");
+}
+
+const BIDS_API = "https://not-normal.co/plates/api/bids?o=";
+const MVDIS_LIVE = "https://www.mvdis.gov.tw/m3-emv-plate/bid/queryBiding";
+const MVDIS_JOIN = "https://www.mvdis.gov.tw/m3-emv-plate/bid/plate";
+const PLATE_NUM = /^([A-Z]+)-?(\d+)$/;
+const fmtClock = ms => new Date(ms).toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hour12: false });
+
+function aucSpans(a) {
+  return a.plates.split(/\s*[,、，]\s*/).filter(Boolean).map(tok => {
+    const [x, y = x] = tok.split(/\s*[~～]\s*/);
+    const m = PLATE_NUM.exec(x), n = PLATE_NUM.exec(y);
+    return m && n && m[1] === n[1] ? { code: m[1], lo: Math.min(+m[2], +n[2]), hi: Math.max(+m[2], +n[2]) } : { raw: tok };
+  });
+}
+
+function inSpans(plate, spans) {
+  const m = PLATE_NUM.exec(plate);
+  return spans.some(s => s.raw ? s.raw === plate : !!m && m[1] === s.code && +m[2] >= s.lo && +m[2] <= s.hi);
+}
+
+const isLive = (a, now) => a.start <= now && now < a.end;
+
+function openAuction(a) {
+  if (!a) return;
+  aucCur = a;
+  renderAuction();
+  openSheet($("aucSheet"));
+  $("adBody").scrollTop = 0;
+  clearInterval(aucTimer);
+  aucTimer = setInterval(() => {
+    if (!$("aucSheet").open || !aucCur) return clearInterval(aucTimer);
+    if (document.hidden) return;
+    if (isLive(aucCur, Date.now())) loadBids(aucCur.office); else renderAuction();
+  }, 30000);
+  if (isLive(a, Date.now())) loadBids(a.office);
+}
+
+async function loadBids(office, force) {
+  const c = bidCache.get(office) || {};
+  if (c.busy) return;
+  if (!force && c.checked && Date.now() - c.checked < 60000) return renderAuction();
+  bidCache.set(office, { ...c, busy: true });
+  renderAuction();
+  const next = { data: c.data || null, checked: Date.now() };
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 10000);
+    const r = await fetch(BIDS_API + encodeURIComponent(office), { cache: "no-store", signal: ctl.signal });
+    clearTimeout(t);
+    const d = await r.json();
+    if (d && d.office === office && Array.isArray(d.rows) && d.fetchedAt) next.data = d;
+  } catch (e) {}
+  bidCache.set(office, next);
+  if (aucCur && aucCur.office === office) renderAuction();
+}
+
+function renderAuction() {
+  const a = aucCur;
+  if (!a) return;
+  const now = Date.now(), live = isLive(a, now), ended = now >= a.end;
+  const row = (k, v) => `<div class="pd-row"><dt>${k}</dt><dd>${v}</dd><dd></dd></div>`;
+  const c = bidCache.get(a.office) || {};
+  const d = live ? c.data : null;
+  let bids;
+  if (!live) {
+    bids = `<p class="pd-none">${ended ? "這次競標已經結束。" : `${fmtTime(a.start)} 開始競標，開始後可以看每個號碼的出價。`}</p>`;
+  } else if (!d) {
+    bids = `<p class="pd-none">${c.busy ? "正在讀取監理服務網的出價…" : `每個號碼的即時出價請到<a href="${MVDIS_LIVE}" target="_blank" rel="noopener">監理服務網「競標中號牌查詢」</a>，選${esc(a.office)}查看。`}</p>`;
+  } else {
+    const spans = aucSpans(a);
+    const list = d.rows.filter(r => inSpans(r.plate, spans)).sort((x, y) => y.price - x.price || y.bids - x.bids || x.plate.localeCompare(y.plate));
+    bids = (list.length
+      ? `<p class="ad-sum">${fmtN(list.length)} 面有人出價</p><table class="bids"><thead><tr><th scope="col">號牌</th><th scope="col">目前出價</th><th scope="col">出價次數</th><th scope="col">底價</th></tr></thead><tbody>` +
+        list.map(r => `<tr><td>${esc(r.plate)}</td><td>${fmtN(r.price)}</td><td>${fmtN(r.bids)}</td><td>${fmtN(r.base)}</td></tr>`).join("") + `</tbody></table>`
+      : `<p class="pd-none">目前還沒有人出價，每個號碼都還是底價。</p>`) +
+      `<p class="ad-src">監理服務網 ${fmtClock(Date.parse(d.fetchedAt))} 的資料${d.stale ? "（暫時連不上，先顯示上一次讀到的）" : "，約每分鐘更新"}。只列出有人出價的號碼，沒列出的都還是底價。</p>`;
+  }
+  $("adTitle").textContent = a.office;
+  $("adBody").innerHTML = `<div class="ad-plates">${auctionPlates(a)}</div>` +
+    `<p class="pd-meta"><b class="ad-st${live ? " on" : ""}">${live ? "競標中" : ended ? "已結束" : "即將開始"}</b><span>${esc(a.type)}</span>${ended ? "" : `<span>${relTime({ ...a, live: live }, now)}</span>`}</p>` +
+    `<dl class="pd-luck">` + row("競標時間", `${fmtTime(a.start)} ～ ${fmtTime(a.end)}`) + (a.transfer ? row("繳費期限", fmtTime(a.transfer)) : "") + `</dl>` +
+    `<h3>出價</h3>` + bids +
+    `<div class="sheet-actions">` +
+    (live && d ? `<button class="btn" id="adRefresh" type="button"${c.busy ? " disabled" : ""}>重新整理</button>` : "") +
+    (ended ? "" : `<a class="btn primary" href="${MVDIS_JOIN}" target="_blank" rel="noopener">到監理服務網競標</a>`) +
+    `</div>`;
 }
 
 function renderGroupTabs() {
@@ -2228,7 +2346,8 @@ async function fetchAuctions(type) {
     office: normOffice(a.motor_vehicles_office),
     plates: String(a.plates || "").trim(),
     start: Date.parse(a.start_time),
-    end: Date.parse(a.end_time)
+    end: Date.parse(a.end_time),
+    transfer: Date.parse(a.transfer_deadline) || 0
   })).filter(a => a.office && a.plates && !isNaN(a.start) && !isNaN(a.end));
 }
 
@@ -2525,6 +2644,19 @@ $("plateSheet").addEventListener("click", e => {
     renderPlate();
     $("pdFav").focus();
   }
+});
+$("aucList").addEventListener("click", e => {
+  const b = e.target.closest(".auc-hit");
+  if (b) openAuction(aucShown[+b.dataset.i]);
+});
+$("adClose").addEventListener("click", () => closeSheet($("aucSheet")));
+$("aucSheet").addEventListener("close", () => {
+  clearInterval(aucTimer);
+  unlockIfNone();
+});
+$("aucSheet").addEventListener("click", e => {
+  if (e.target === e.currentTarget) return closeSheet($("aucSheet"));
+  if (e.target.closest("#adRefresh") && aucCur) loadBids(aucCur.office, true);
 });
 const toTop = $("toTop");
 let topTick = false;
