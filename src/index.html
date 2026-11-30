@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>選牌標牌</title>
-<meta name="description" content="全台監理所站可選車牌號碼與標牌公告，可依數字吉凶、生辰喜忌篩選號碼。">
+<title>選牌標牌｜全台可選車牌、標牌公告與即時出價</title>
+<meta name="description" content="全台監理所站可選車牌號碼、標牌公告與競標中的即時出價，可依數字吉凶、生辰喜忌篩選號碼。">
 <meta name="theme-color" content="#121316">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="選牌標牌">
 <meta property="og:title" content="選牌標牌">
-<meta property="og:description" content="全台可選車牌與標牌公告，附數字吉凶與生辰推薦">
+<meta property="og:description" content="全台可選車牌、標牌公告與即時出價，附數字吉凶與生辰推薦">
 <meta property="og:url" content="https://dd831019-jpg.github.io/plate-picker/">
 <meta property="og:image" content="https://dd831019-jpg.github.io/plate-picker/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -677,6 +677,73 @@ a { color: inherit }
 .toast.show { opacity: 1; transform: translate(-50%, 0) }
 .sheet .toast { position: absolute; bottom: calc(86px + env(safe-area-inset-bottom)) }
 
+
+/* 手機版：車種一排左右滑、篩選條件收合；頁尾 */
+.place-row { display: flex; gap: 8px }
+.place-row .field { flex: 1 1 auto }
+.more-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 92px;
+  padding: 0 14px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--s1);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.more-btn svg { width: 16px; height: 16px }
+.more-btn[aria-expanded=true] { border-color: var(--white) }
+.more-n:empty { display: none }
+.more-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--white); color: var(--ink); font-family: var(--num); font-size: 13px; line-height: 20px; text-align: center }
+.more { display: grid; gap: 10px }
+@media (max-width: 799px) {
+  #pickFilters:not(.open) .more { display: none }
+  .types {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin: 0 calc(var(--pad) * -1);
+    padding: 0 var(--pad) 2px;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--pad);
+    scrollbar-width: none;
+  }
+  .types::-webkit-scrollbar { display: none }
+  .types button { flex: 0 0 auto; min-width: 96px; padding: 8px 10px 7px; scroll-snap-align: start }
+  .types .t { font-size: 14px }
+  .types .n { min-height: 0 }
+}
+@media (min-width: 800px) {
+  .more-btn { display: none }
+  .more { display: contents }
+}
+.ap-more { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 1px dashed var(--line2); border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap }
+.auc-sum { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: -2px 0 10px; font-size: 13px; color: var(--muted) }
+.auc-sum b { font-family: var(--num); font-size: 15px; font-weight: 600; color: var(--text) }
+.auc-sum .hot { color: var(--text); font-weight: 700 }
+.ad-count { margin: 0 0 8px; font-size: 13px; color: var(--muted) }
+.ad-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 172px; margin: 0 0 4px; padding: 10px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--s1) }
+.ad-list span { padding: 3px 8px; border-radius: 6px; background: var(--s2); font-family: var(--num); font-size: 15px; font-weight: 600; letter-spacing: .04em; white-space: nowrap }
+.pd-pick { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; height: 46px; border: 1px solid var(--line2); border-radius: 12px; font-size: 14px; font-weight: 700; color: var(--text); text-decoration: none }
+.pd-pick:hover { border-color: var(--muted) }
+.foot { margin-top: 8px; border-top: 1px solid var(--line) }
+.foot-in { display: grid; gap: 14px; padding-top: 22px; padding-bottom: calc(28px + env(safe-area-inset-bottom)) }
+.foot-src { margin: 0; font-size: 12px; line-height: 1.7; color: var(--faint) }
+.foot-src a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px }
+.foot-ad { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--s1); font-size: 13px; color: var(--muted); text-decoration: none }
+.foot-ad b { font-size: 13px; letter-spacing: .16em; color: var(--text) }
+.foot-ad span { flex: 1; min-width: 0 }
+.foot-ad i { font-style: normal; font-size: 18px; color: var(--muted) }
+.foot-ad:hover { border-color: var(--line2) }
+@media (min-width: 800px) {
+  .foot-in { grid-template-columns: minmax(0, 1fr) auto; align-items: center }
+}
+
 @media (max-width: 480px) {
   .fav-open .lbl { display: none }
   .fav-open { padding: 0 13px }
@@ -712,7 +779,7 @@ a { color: inherit }
   .layout { padding-top: 24px }
   .wrap { max-width: 1240px }
   #pickFilters { grid-template-columns: minmax(0, 1.25fr) minmax(0, 2.75fr) }
-  #pickFilters > .chips, #pickFilters > .luck { grid-column: 1 / -1 }
+  #moreFilters > .chips, #moreFilters > .luck { grid-column: 1 / -1 }
   .wall { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) }
   .sheet { width: 440px; max-width: 440px; height: 100vh; max-height: 100vh; margin: 0 0 0 auto; border-radius: 0; box-shadow: -24px 0 60px rgba(0, 0, 0, .6) }
   .sheet[open] { animation-name: sheet-in }
@@ -815,7 +882,11 @@ a { color: inherit }
     <div class="types" role="tablist" aria-label="車種" id="typeTabs"></div>
 
     <section class="filters" id="pickFilters" aria-label="篩選號碼">
-      <label class="field sel"><span class="fl">監理所／站</span><select id="place"></select></label>
+      <div class="place-row">
+        <label class="field sel"><span class="fl">監理所／站</span><select id="place"></select></label>
+        <button class="more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="moreFilters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>篩選<span class="more-n" id="moreN"></span></button>
+      </div>
+      <div class="more" id="moreFilters">
       <div class="fields3">
         <label class="field"><span class="fl">號碼包含</span><input class="code" type="text" id="q" placeholder="EBQ、88" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
         <label class="field"><span class="fl">開頭數字</span><input class="digits" type="text" id="starts" inputmode="numeric" maxlength="5" placeholder="6" autocomplete="off"></label>
@@ -845,6 +916,7 @@ a { color: inherit }
           <button class="luck-how" id="luckHow" type="button" aria-haspopup="dialog">怎麼算</button>
         </div>
         <button class="switch" id="luckShow" type="button" role="switch" aria-checked="true">顯示吉凶<i aria-hidden="true"></i></button>
+      </div>
       </div>
     </section>
 
@@ -890,6 +962,13 @@ a { color: inherit }
     </section>
   </main>
 </div>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="foot-src">資料來源：car16 車牌查詢、監理服務網。資料可能有幾分鐘延遲，實際可選號碼、標牌與出價以<a href="https://www.mvdis.gov.tw/m3-emv/plate/index" target="_blank" rel="noopener">監理服務網</a>為準。</p>
+    <a class="foot-ad" id="footAd" href="https://not-normal.co/" target="_blank" rel="noopener"><b>NOTNORMAL</b><span id="footAdText">機車後照鏡・相機配件</span><i aria-hidden="true">›</i></a>
+  </div>
+</footer>
 
 <dialog class="sheet" id="favSheet" aria-labelledby="favTitle">
   <div class="sheet-in">
@@ -1586,6 +1665,15 @@ function cardHTML(it) {
 
 const SKELETON = Array.from({ length: 8 }, () => '<li class="pl sk" aria-hidden="true"><div class="plate"></div><div class="sk-line"></div></li>').join("");
 
+function moreCount() {
+  return [state.q, state.starts, state.ends, state.pattern, state.favOnly, state.newOnly, state.removedOnly, birthOn()].filter(Boolean).length + state.luck.length;
+}
+
+function setMore(open) {
+  $("pickFilters").classList.toggle("open", open);
+  $("moreBtn").setAttribute("aria-expanded", String(open));
+}
+
 function isFiltered() {
   return !!(state.place || state.q || state.starts || state.ends || state.pattern || state.luck.length || birthOn() || state.favOnly || state.newOnly || state.removedOnly);
 }
@@ -1674,6 +1762,8 @@ function renderPick() {
   renderLuckChips(pat);
   $("newHint").hidden = !(loaded && items.length && !tm.prevDate);
   $("reset").hidden = !isFiltered();
+  const nMore = moreCount();
+  $("moreN").textContent = nMore ? String(nMore) : "";
   $("emptyReset").hidden = !isFiltered();
   renderFavs();
 }
@@ -1728,9 +1818,23 @@ function toggleFav(plate) {
   renderFavs();
 }
 
+// 同一個監理站、同一個時間的公告合成一場（嘉義市一場就有上百則公告）。
+function groupAuctions(list) {
+  const m = new Map;
+  for (const a of list) {
+    const k = a.type + "|" + a.office + "|" + a.start + "|" + a.end;
+    const g = m.get(k);
+    if (g) {
+      g.parts.push(a.plates);
+      if (!g.transfer && a.transfer) g.transfer = a.transfer;
+    } else m.set(k, { ...a, parts: [a.plates] });
+  }
+  return [...m.values()].map(g => ({ ...g, plates: g.parts.sort((x, y) => x.localeCompare(y)).join("、") }));
+}
+
 function activeAuctions() {
   const now = Date.now();
-  return auctions.filter(a => a.end > now).map(a => ({ ...a, live: a.start <= now }));
+  return groupAuctions(auctions.filter(a => a.end > now)).map(a => ({ ...a, live: a.start <= now }));
 }
 
 function buildBidPlaceSelect() {
@@ -1749,24 +1853,51 @@ function relTime(a, now) {
   return a.live ? `剩 ${span}` : `${span}後開始`;
 }
 
-function auctionPlates(a) {
-  return a.plates.split(/\s*[,、]\s*/).filter(Boolean).map(tok => `<span class="ap">${tok.split(/\s*[~～]\s*/).map(x => plateHTML(x, a.type)).join('<span class="tilde" aria-label="到">～</span>')}</span>`).join("");
+const aucTokens = a => a.plates.split(/\s*[,、，]\s*/).filter(Boolean);
+const tokenHTML = (tok, type) => `<span class="ap">${tok.split(/\s*[~～]\s*/).map(x => plateHTML(x, type)).join('<span class="tilde" aria-label="到">～</span>')}</span>`;
+
+function auctionPlates(a, max) {
+  const toks = aucTokens(a);
+  const head = toks.slice(0, max || toks.length).map(tok => tokenHTML(tok, a.type)).join("");
+  return head + (max && toks.length > max ? `<span class="ap-more">＋${fmtN(toks.length - max)} 組號碼</span>` : "");
+}
+
+const plateCountOf = a => aucSpans(a).reduce((n, s) => n + (s.raw ? 1 : s.hi - s.lo + 1), 0);
+
+// 卡片上的出價摘要（只有競標中的場次）。
+function bidSummaryHTML(a) {
+  if (!a.live) return "";
+  const c = bidCache.get(a.office) || {};
+  if (!c.data) return c.busy ? "<span>讀取出價中…</span>" : "";
+  const spans = aucSpans(a);
+  const rows = c.data.rows.filter(r => inSpans(r.plate, spans));
+  if (!rows.length) return "<span>還沒有人出價</span>";
+  const top = rows.reduce((m, r) => r.price > m.price || (r.price === m.price && r.bids > m.bids) ? r : m, rows[0]);
+  return `<span><b>${fmtN(rows.length)}</b> 面有人出價</span><span class="hot">最高 ${esc(top.plate)} ${fmtN(top.price)} 元</span>`;
+}
+
+function warmBids(office) {
+  const c = bidCache.get(office) || {};
+  if (c.busy || (c.checked && Date.now() - c.checked < 60000)) return;
+  loadBids(office);
 }
 
 function renderBid() {
   const now = Date.now();
   const list = activeAuctions().filter(a => a.type === state.type && inPlace(a, state.bidPlace)).sort((a, b) => b.live - a.live || a.start - b.start || orderOf(a.office) - orderOf(b.office) || a.plates.localeCompare(b.plates));
   const live = list.filter(a => a.live).length;
-  $("bidSummary").innerHTML = loaded ? countHTML(live, "筆競標中") + `<span class="nw">${fmtN(list.length - live)} 筆即將開始</span>` : "讀取中…";
+  $("bidSummary").innerHTML = loaded ? countHTML(live, "場競標中") + `<span class="nw">${fmtN(list.length - live)} 場即將開始</span>` : "讀取中…";
   $("bidEmpty").hidden = !loaded || list.length > 0;
   $("bidEmpty").textContent = !items.length ? "還沒有資料，請稍後重新整理網頁。" : `目前沒有${state.type}的標牌公告。`;
   aucShown = list;
-  $("aucList").innerHTML = list.map((a, i) => `<li class="auc${a.live ? " live" : ""}"><div class="auc-top"><span class="status">${a.live ? "競標中" : "即將開始"}</span><span class="auc-office">${esc(a.office)}</span><span class="auc-left">${relTime(a, now)}</span></div><div class="auc-plates">${auctionPlates(a)}</div><p class="auc-time"><span>${fmtTime(a.start)} ～ ${fmtTime(a.end)}</span><span class="auc-go" aria-hidden="true">${a.live ? "看出價" : "看詳細"} ›</span></p><button class="auc-hit" type="button" data-i="${i}" aria-label="${esc(a.office)}${a.live ? "競標中" : "即將開始"}，看${a.live ? "出價" : "詳細"}"></button></li>`).join("");
+  $("aucList").innerHTML = list.map((a, i) => `<li class="auc${a.live ? " live" : ""}"><div class="auc-top"><span class="status">${a.live ? "競標中" : "即將開始"}</span><span class="auc-office">${esc(a.office)}</span><span class="auc-left">${relTime(a, now)}</span></div><div class="auc-plates">${auctionPlates(a, 3)}</div><p class="auc-sum"><span>共 <b>${fmtN(plateCountOf(a))}</b> 個號碼</span>${bidSummaryHTML(a)}</p><p class="auc-time"><span>${fmtTime(a.start)} ～ ${fmtTime(a.end)}</span><span class="auc-go" aria-hidden="true">${a.live ? "看出價" : "看詳細"} ›</span></p><button class="auc-hit" type="button" data-i="${i}" aria-label="${esc(a.office)}${a.live ? "競標中" : "即將開始"}，看${a.live ? "出價" : "詳細"}"></button></li>`).join("");
+  if (loaded) new Set(list.filter(a => a.live).map(a => a.office)).forEach(warmBids);
 }
 
 const BIDS_API = "https://not-normal.co/plates/api/bids?o=";
 const MVDIS_LIVE = "https://www.mvdis.gov.tw/m3-emv-plate/bid/queryBiding";
 const MVDIS_JOIN = "https://www.mvdis.gov.tw/m3-emv-plate/bid/plate";
+const MVDIS_PICK = "https://www.mvdis.gov.tw/m3-emv-plate/webpickno/queryPickNo";
 const PLATE_NUM = /^([A-Z]+)-?(\d+)$/;
 const fmtClock = ms => new Date(ms).toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hour12: false });
 
@@ -1817,6 +1948,7 @@ async function loadBids(office, force) {
   } catch (e) {}
   bidCache.set(office, next);
   if (aucCur && aucCur.office === office) renderAuction();
+  if (state.view === "bid" && !$("bidView").hidden) renderBid();
 }
 
 function renderAuction() {
@@ -1841,7 +1973,10 @@ function renderAuction() {
       `<p class="ad-src">監理服務網 ${fmtClock(Date.parse(d.fetchedAt))} 的資料${d.stale ? "（暫時連不上，先顯示上一次讀到的）" : "，約每分鐘更新"}。只列出有人出價的號碼，沒列出的都還是底價。</p>`;
   }
   $("adTitle").textContent = a.office;
-  $("adBody").innerHTML = `<div class="ad-plates">${auctionPlates(a)}</div>` +
+  const toks = aucTokens(a);
+  $("adBody").innerHTML = (toks.length > 8
+    ? `<p class="ad-count">共 ${fmtN(toks.length)} 組、${fmtN(plateCountOf(a))} 個號碼</p><div class="ad-list">${toks.map(t => `<span>${esc(t.replace(/\s*[~～]\s*/, "～"))}</span>`).join("")}</div>`
+    : `<div class="ad-plates">${auctionPlates(a)}</div>`) +
     `<p class="pd-meta"><b class="ad-st${live ? " on" : ""}">${live ? "競標中" : ended ? "已結束" : "即將開始"}</b><span>${esc(a.type)}</span>${ended ? "" : `<span>${relTime({ ...a, live: live }, now)}</span>`}</p>` +
     `<dl class="pd-luck">` + row("競標時間", `${fmtTime(a.start)} ～ ${fmtTime(a.end)}`) + (a.transfer ? row("繳費期限", fmtTime(a.transfer)) : "") + `</dl>` +
     `<h3>出價</h3>` + bids +
@@ -1857,7 +1992,7 @@ function renderGroupTabs() {
     b.setAttribute("aria-selected", String(g === state.group));
     const d = store[g];
     let label = "";
-    if (d && d.items.length) label = state.view === "bid" ? `${d.auctions.filter(a => a.end > Date.now()).length} 筆` : fmtN(d.items.length);
+    if (d && d.items.length) label = state.view === "bid" ? `${groupAuctions(d.auctions.filter(a => a.end > Date.now())).length} 場` : fmtN(d.items.length);
     b.querySelector(".gn").textContent = label;
   });
 }
@@ -1876,13 +2011,18 @@ function updateTabCounts() {
     b.setAttribute("aria-selected", String(t === state.type));
     let label = "";
     if (state.view === "bid") {
-      label = loaded ? `<b>${act.filter(a => a.type === t).length}</b> 筆公告` : "";
+      label = loaded ? `<b>${act.filter(a => a.type === t).length}</b> 場` : "";
     } else if (items.length) {
       const c = typeCount(t);
       label = `<b>${fmtN(c.n)}</b> 面` + (c.nNew ? `<i>新增 ${fmtN(c.nNew)}</i>` : "");
     }
     b.querySelector(".n").innerHTML = label;
   });
+  const sel = box.querySelector('[aria-selected="true"]');
+  if (sel && box.scrollWidth > box.clientWidth) {
+    const l = sel.offsetLeft - box.offsetLeft, r = l + sel.offsetWidth;
+    if (l < box.scrollLeft || r > box.scrollLeft + box.clientWidth) box.scrollLeft = Math.max(0, l - 16);
+  }
 }
 
 function showDataTime() {
@@ -1891,8 +2031,16 @@ function showDataTime() {
   $("checkNow").disabled = !loaded || checkingNow;
 }
 
+function renderFootAd() {
+  const moto = state.group === "moto";
+  const a = $("footAd");
+  a.href = moto ? "https://shopee.tw/dd831019" : "https://not-normal.co/";
+  $("footAdText").textContent = moto ? "騎車的你：CNC 後照鏡、定風翼後照鏡｜逛蝦皮賣場" : "機車後照鏡・相機配件｜NOTNORMAL 官網";
+}
+
 function render() {
   showDataTime();
+  renderFootAd();
   const bid = state.view === "bid";
   $("pickView").hidden = bid;
   $("bidView").hidden = !bid;
@@ -2251,7 +2399,8 @@ function renderPlate() {
       : `<p class="pd-none">${esc(it.type)}目前沒有其他 ${d}。</p>`) +
     `<div class="sheet-actions"><button class="btn" id="pdCopy" type="button">複製號碼</button>` +
     (live ? `<button class="btn${on ? "" : " primary"}" id="pdFav" type="button" aria-pressed="${on}">${on ? "取消收藏" : "加入收藏"}</button>` : "") +
-    `</div>`;
+    `</div>` +
+    (live ? `<a class="pd-pick" id="pdPick" href="${MVDIS_PICK}" target="_blank" rel="noopener">到監理服務網選這個號碼 <span aria-hidden="true">›</span></a>` : "");
 }
 
 function changeBirth() {
@@ -2608,6 +2757,7 @@ $("sort").addEventListener("change", e => {
   render();
 });
 $("reset").addEventListener("click", resetFilters);
+$("moreBtn").addEventListener("click", () => setMore($("moreBtn").getAttribute("aria-expanded") !== "true"));
 $("emptyReset").addEventListener("click", resetFilters);
 $("sharePick").addEventListener("click", shareCurrent);
 $("shareBid").addEventListener("click", shareCurrent);
@@ -2639,6 +2789,8 @@ $("plateSheet").addEventListener("click", e => {
     showResults();
   } else if (e.target.closest("#pdCopy")) {
     copyText(pdPlate);
+  } else if (e.target.closest("#pdPick")) {
+    navigator.clipboard && navigator.clipboard.writeText(pdPlate).then(() => toast(`已複製 ${pdPlate}，到監理服務網選號時可以貼上`), () => {});
   } else if (e.target.closest("#pdFav")) {
     toggleFav(pdPlate);
     renderPlate();
@@ -2696,9 +2848,13 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("online", () => refreshData(true));
 setInterval(() => refreshData(false), CHECK_EVERY + 5000);
+setInterval(() => {
+  if (state.view === "bid" && !document.hidden && loaded) renderBid();
+}, 60000);
 
 loadBirth();
 readUrl();
+if (moreCount()) setMore(true);
 if (state.sort === "birth" && !XI) state.sort = "num-asc";
 $("sort").value = state.sort;
 applyLuckShow();
