@@ -494,17 +494,6 @@ def compute_removed(items, prev, source_date, source_time, warnings):
     return kept + [r for r in newly if r["type"] not in odd]
 
 
-def auction_sessions(auctions):
-    """把標牌公告合成「監理站＋開始＋結束時間」的場次清單，給出價紀錄的 Worker 排程用（檔案很小，不用下載整份資料）。"""
-    sessions = {}
-    for a in auctions:
-        k = (a["office"], a["start"], a["end"])
-        s = sessions.setdefault(k, {"office": a["office"], "start": a["start"], "end": a["end"], "types": []})
-        if a["type"] not in s["types"]:
-            s["types"].append(a["type"])
-    return sorted(sessions.values(), key=lambda s: (s["end"], s["office"], s["start"]))
-
-
 def write_json(path, obj):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -592,8 +581,6 @@ def main():
             **compact(g_items, g_removed, types),
         })
         summary[g] = {"totals": {t: totals[t] for t in types}, "newCounts": new_counts, "removedCounts": removed_counts}
-    # 只有場次有變時內容才會不同（不放更新時間），跟著 car.json／moto.json 一起提交。
-    write_json(os.path.join(out_dir, "auctions.json"), {"v": 1, "sessions": auction_sessions(auctions)})
     print(json.dumps({"sourceDate": source_date, "previousSourceDate": previous_date, "auctions": len(auctions),
                       "warnings": warnings, **summary}, ensure_ascii=False))
 
