@@ -54,3 +54,11 @@ jobs:
             rm -rf data && cp -r "$RUNNER_TEMP/new" data
           done
           exit 1
+
+      - name: 通知官網同步（選牌標牌改版時清掉 not-normal.co 的頁面快取）
+        if: always()
+        run: |
+          # /plates/api/sync 會重新讀一次 GitHub Pages 的網頁，內容有變就清掉 WP Super Cache；
+          # wp-cron.php 讓 WordPress 的排程（包括清除過期快取）照時間執行。兩個都失敗也不影響資料更新。
+          echo "sync: $(curl -sS --max-time 30 https://not-normal.co/plates/api/sync || echo failed)"
+          echo "wp-cron: $(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 https://not-normal.co/wp-cron.php || echo failed)"
