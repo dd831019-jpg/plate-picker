@@ -8,6 +8,8 @@
 有前一份資料時，會替每個號碼記下第一次出現的日期（firstSeen），
 當天新增的號碼另外記下是哪一次更新出現的時間（firstSeenTime，台灣時間 HH:MM）。
 比前一份少掉的號碼記在 removed（當天累計，通常是被選走），頁面用來顯示「今天被選走」。
+每天被選走的號碼另外存成 輸出資料夾/car-gone/日期.json、moto-gone/日期.json（保留 366 天），
+同一個資料夾的 index.json 記每天各車種被選走幾面；頁面用來查一段日期、一段號碼內被選走的號碼。
 car16 沒有更新時（更新時間和前一份相同）不會重抓，也不會寫出檔案。
 輸出為精簡格式（v2）：監理站、車種、日期改成索引，號碼資料分欄存放。
 選牌資料有問題時以非 0 結束，不會寫出檔案，舊資料會保留。
@@ -36,6 +38,7 @@ TYPES = [t for ts in GROUPS.values() for t in ts]
 GROUP_OF = {t: g for g, ts in GROUPS.items() for t in ts}
 PAGE_SIZE = 500
 PLATE_RE = re.compile(r"^(?:[A-Z]{3}-\d{4}|[A-Z]{2}\d{5})$")
+GONE_DAYS = 366  # 被選走紀錄保留幾天
 
 
 def ssl_context():
@@ -494,6 +497,64 @@ def compute_removed(items, prev, source_date, source_time, warnings):
     return kept + [r for r in newly if r["type"] not in odd]
 
 
+def b36(n):
+    digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+    out = ""
+    while True:
+        n, r = divmod(n, 36)
+        out = digits[r] + out
+        if not n:
+            return out
+
+
+def gone_day_doc(date, removed, types):
+    """一天被選走的號碼。依（時間、監理站、車種、英文字頭）分組，號碼由小到大存成 36 進位的差值，檔案比較小。
+    還原：號碼從 0 開始逐一加上差值；三個字母的字頭寫成 ABC-0001，兩個字母寫成 AB00001。"""
+    offices = sorted({r["office"] for r in removed})
+    oi = {x: i for i, x in enumerate(offices)}
+    ti = {x: i for i, x in enumerate(types)}
+    groups, seen, counts = {}, set(), {t: 0 for t in types}
+    for r in removed:
+        m = re.match(r"^([A-Z]{2,3})-?(\d{4,5})$", r["plate"])
+        if not m or r["type"] not in ti or r["plate"] in seen:
+            continue
+        seen.add(r["plate"])
+        counts[r["type"]] += 1
+        groups.setdefault((r.get("time") or "", oi[r["office"]], ti[r["type"]], m.group(1)), []).append(int(m.group(2)))
+    rows = []
+    for key in sorted(groups):
+        nums, prev, parts = sorted(groups[key]), 0, []
+        for n in nums:
+            parts.append(b36(n - prev))
+            prev = n
+        rows.append([*key, ".".join(parts)])
+    return {"v": 1, "date": date, "types": types, "offices": offices, "counts": counts, "g": rows}
+
+
+def write_gone(out_dir, group, date, removed, types):
+    """寫當天的被選走檔案，刪掉超過保留天數的，再重建 index.json（每天各車種被選走幾面，新到舊）。"""
+    folder = os.path.join(out_dir, f"{group}-gone")
+    os.makedirs(folder, exist_ok=True)
+    write_json(os.path.join(folder, f"{date}.json"), gone_day_doc(date, removed, types))
+    cutoff = (datetime.fromisoformat(date) - timedelta(days=GONE_DAYS)).date().isoformat()
+    days = []
+    for name in os.listdir(folder):
+        m = re.match(r"^(\d{4}-\d{2}-\d{2})\.json$", name)
+        if not m:
+            continue
+        if m.group(1) < cutoff:
+            os.remove(os.path.join(folder, name))
+            continue
+        try:
+            with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                counts = json.load(fh).get("counts") or {}
+        except Exception:
+            continue
+        days.append([m.group(1), [int(counts.get(t, 0)) for t in types]])
+    days.sort(reverse=True)
+    write_json(os.path.join(folder, "index.json"), {"v": 1, "types": types, "days": days})
+
+
 def write_json(path, obj):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -580,6 +641,10 @@ def main():
             "auctions": [a for a in auctions if GROUP_OF[a["type"]] == g],
             **compact(g_items, g_removed, types),
         })
+        try:
+            write_gone(out_dir, g, source_date, g_removed, types)
+        except Exception as e:
+            print(f"被選走紀錄寫入失敗（不影響選牌資料）：{e}", file=sys.stderr)
         summary[g] = {"totals": {t: totals[t] for t in types}, "newCounts": new_counts, "removedCounts": removed_counts}
     print(json.dumps({"sourceDate": source_date, "previousSourceDate": previous_date, "auctions": len(auctions),
                       "warnings": warnings, **summary}, ensure_ascii=False))

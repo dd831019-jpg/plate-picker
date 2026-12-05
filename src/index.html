@@ -225,6 +225,8 @@ a { color: inherit }
 .types button[aria-selected=true] { border-color: var(--white); background: var(--white); color: var(--ink) }
 .types button[aria-selected=true] .n, .types button[aria-selected=true] .n b { color: var(--ink) }
 .types button[aria-selected=true] .n i { color: var(--green-ink) }
+.types .n i.out { color: var(--red-text) }
+.types button[aria-selected=true] .n i.out { color: #c4122f }
 
 .sw { position: relative; display: block; flex: none; width: 28px; height: 12px; border-radius: 2.5px; background: #f3f4ef; color: var(--ink); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55) }
 .sw::after { content: ""; position: absolute; left: 21%; right: 21%; top: 41%; height: 20%; border-radius: 1px; background: currentColor }
@@ -332,6 +334,33 @@ a { color: inherit }
   text-underline-offset: 4px;
 }
 .luck-how:hover { color: var(--text); text-decoration-color: var(--muted) }
+
+/* 號碼區間、被選走日期區間 */
+.rng2 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.field.bad, .field.bad:focus-within { border-color: rgba(255, 92, 114, .75) }
+.field.bad input { color: var(--red-text) }
+.gone-row { display: grid; gap: 10px; padding: 12px; border: 1px solid rgba(255, 92, 114, .3); border-radius: 12px; background: rgba(255, 92, 114, .045) }
+.gone-l { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--red-text); white-space: nowrap }
+.gone-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.gone-dates .field { background: var(--s1) }
+.gone-dates input { min-height: 28px; font-family: var(--num); font-size: 18px; font-weight: 600; letter-spacing: .03em; color-scheme: dark }
+.gone-dates input::-webkit-date-and-time-value { text-align: left }
+.gone-dates input:disabled { opacity: .45 }
+.gone-note { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted) }
+.gone-days { margin: 14px 0 0 }
+.gd-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0 0 6px; font-size: 12px; color: var(--muted) }
+.gd-head b { font-size: 13px; color: var(--text) }
+.gd { display: flex; gap: 2px; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad) 4px; overflow-x: auto; list-style: none; scrollbar-width: thin }
+.gd li { flex: none }
+.gd button { display: grid; grid-template-rows: auto 40px auto auto; justify-items: center; width: 48px; padding: 5px 0 4px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--muted) }
+.gd button:hover { border-color: var(--line2) }
+.gd button[aria-pressed=true] { border-color: var(--red-text); background: rgba(255, 92, 114, .1) }
+.gd b { font-family: var(--num); font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--text) }
+.gd i { align-self: end; width: 16px; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--red-text); opacity: .65 }
+.gd button[aria-pressed=true] i { opacity: 1 }
+.gd span { margin-top: 4px; font-family: var(--num); font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--text) }
+.gd small { font-size: 11px; line-height: 1.3; color: var(--faint) }
+.summary .bad { color: var(--red-text) }
 .switch {
   grid-row: 1;
   grid-column: 2;
@@ -770,6 +799,11 @@ a { color: inherit }
   .switch { grid-column: 3 }
   .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 18px }
   .aucs { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .fields3 { grid-template-columns: 1.2fr 1fr 1fr 2.3fr }
+  .rng2 { grid-column: auto }
+  .gone-row { grid-template-columns: auto minmax(0, 1fr) minmax(260px, 340px); align-items: center; column-gap: 14px }
+  .gone-note { grid-column: 1 / -1 }
+  .gd { margin: 0; padding: 0 0 4px }
 }
 @media (min-width: 1024px) {
   :root { --pad: 32px }
@@ -779,7 +813,7 @@ a { color: inherit }
   .layout { padding-top: 24px }
   .wrap { max-width: 1240px }
   #pickFilters { grid-template-columns: minmax(0, 1.25fr) minmax(0, 2.75fr) }
-  #moreFilters > .chips, #moreFilters > .luck { grid-column: 1 / -1 }
+  #moreFilters > .chips, #moreFilters > .luck, #moreFilters > .gone-row { grid-column: 1 / -1 }
   .wall { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) }
   .sheet { width: 440px; max-width: 440px; height: 100vh; max-height: 100vh; margin: 0 0 0 auto; border-radius: 0; box-shadow: -24px 0 60px rgba(0, 0, 0, .6) }
   .sheet[open] { animation-name: sheet-in }
@@ -918,6 +952,10 @@ a { color: inherit }
         <label class="field"><span class="fl">號碼包含</span><input class="code" type="text" id="q" placeholder="EBQ、88" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
         <label class="field"><span class="fl">開頭數字</span><input class="digits" type="text" id="starts" inputmode="numeric" maxlength="5" placeholder="6" autocomplete="off"></label>
         <label class="field"><span class="fl">結尾數字</span><input class="digits" type="text" id="ends" inputmode="numeric" maxlength="5" placeholder="88" autocomplete="off"></label>
+        <div class="rng2" role="group" aria-label="號碼區間">
+          <label class="field"><span class="fl">號碼區間　從</span><input class="code" type="text" id="nFrom" placeholder="CET-0001" maxlength="9" aria-label="號碼區間，從" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+          <label class="field"><span class="fl">到</span><input class="code" type="text" id="nTo" placeholder="CET-2000" maxlength="9" aria-label="號碼區間，到" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        </div>
       </div>
       <div class="chips" id="chips" role="group" aria-label="號碼組合">
         <button class="chip chip-new" id="newOnly" type="button" aria-pressed="false" hidden>新增</button>
@@ -927,9 +965,23 @@ a { color: inherit }
         <button class="chip" type="button" data-pattern="一對" aria-pressed="false">一對<small>AA</small><span class="cnt"></span></button>
         <button class="chip" type="button" data-pattern="無0" aria-pressed="false">不含 0<span class="cnt"></span></button>
         <button class="chip" type="button" data-pattern="流標牌" aria-pressed="false" hidden>流標牌<span class="cnt"></span></button>
-        <button class="chip chip-gone" id="removedOnly" type="button" aria-pressed="false" hidden>被選走</button>
+        <button class="chip chip-gone" id="removedOnly" type="button" aria-pressed="false">被選走</button>
         <button class="chip chip-fav" id="favOnly" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.4 2.9 4.5 6.6 4.1c2.1-.2 3.9.9 5.4 2.8 1.5-1.9 3.3-3 5.4-2.8 3.7.4 5.7 4.3 4.2 7.6C19.5 16.4 12 21 12 21z"/></svg>只看收藏</button>
         <button class="chip chip-reset" id="reset" type="button" hidden>清除篩選</button>
+      </div>
+      <div class="gone-row" id="goneRow" hidden>
+        <span class="gone-l" id="goneLabel">被選走日期</span>
+        <div class="chips" role="group" aria-labelledby="goneLabel">
+          <button class="chip" type="button" data-span="0" aria-pressed="true">最新</button>
+          <button class="chip" type="button" data-span="7" aria-pressed="false">近 7 天</button>
+          <button class="chip" type="button" data-span="30" aria-pressed="false">近 30 天</button>
+          <button class="chip" type="button" data-span="all" aria-pressed="false">全部</button>
+        </div>
+        <div class="gone-dates">
+          <label class="field"><span class="fl">從</span><input type="date" id="gFrom" aria-label="被選走日期，從"></label>
+          <label class="field"><span class="fl">到</span><input type="date" id="gTo" aria-label="被選走日期，到"></label>
+        </div>
+        <p class="gone-note" id="goneNote"></p>
       </div>
       <div class="luck">
         <span class="luck-l" id="luckLabel">只看吉</span>
@@ -959,6 +1011,7 @@ a { color: inherit }
         <div class="bar-tools">
           <label class="sr" for="sort">排序</label>
           <select class="mini-select" id="sort">
+            <option value="gone" id="sortGone" hidden disabled>依被選走時間</option>
             <option value="num-asc">號碼由小到大</option>
             <option value="num-desc">號碼由大到小</option>
             <option value="office">依監理所站，北到南</option>
@@ -970,8 +1023,9 @@ a { color: inherit }
         </div>
       </div>
       <p class="note" id="newHint" hidden>從下一次更新開始，新出現的號碼會標上「新增」。</p>
+      <div class="gone-days" id="goneDays" hidden></div>
       <div class="empty" id="noData" hidden><b>還沒有車牌資料</b><p>資料讀取失敗，請稍後重新整理網頁。</p></div>
-      <div class="empty" id="empty" hidden><b>沒有符合條件的號碼</b><p>試著放寬篩選條件。</p><button class="btn" id="emptyReset" type="button">清除篩選</button></div>
+      <div class="empty" id="empty" hidden><b id="emptyTitle">沒有符合條件的號碼</b><p id="emptyText">試著放寬篩選條件。</p><button class="btn" id="emptyReset" type="button">清除篩選</button></div>
       <ul class="wall" id="grid"></ul>
       <div id="moreSentinel" aria-hidden="true"></div>
     </section>
@@ -1369,6 +1423,11 @@ const state = {
   favOnly: false,
   newOnly: false,
   removedOnly: false,
+  nFrom: "",
+  nTo: "",
+  goneFrom: "",
+  goneTo: "",
+  goneSort: "gone",
   bidPlace: ""
 };
 const meta = { sourceDate: null, prevDate: null, sourceUpdated: null };
@@ -1388,6 +1447,12 @@ const bidCache = new Map;
 let closedList = [], closedShown = [], closedAt = 0, closedBusy = false, calOpen = false;
 const histCache = new Map, sameCache = new Map, finalCache = new Map, openRows = new Set;
 let byPlate = new Map, goneByPlate = new Map;
+// 被選走紀錄：data/{car,moto}-gone/日期.json 一天一個檔案（index.json 記每天各車種幾面），查多天時才讀
+const GONE_MAX = 92;
+const goneStore = {};
+["car", "moto"].forEach(g => goneStore[g] = { index: null, at: 0, stale: false, loadingIndex: false, days: new Map, failed: new Map, pending: new Set });
+const goneHist = new Map;
+let goneVer = 0, removedVer = 0, goneDay = "", stampDate = false;
 let loaded = false;
 let currentList = [], shown = 0, keepShown = 0;
 let lastCheck = 0, checking = false;
@@ -1573,8 +1638,13 @@ function rebuildIndex() {
   for (const d of Object.values(store)) {
     if (!d) continue;
     d.items.forEach(it => byPlate.set(it.plate, it));
-    (d.removed || []).forEach(it => goneByPlate.set(it.plate, { ...it, date: (liveMeta[it.type] || {}).date || d.meta.sourceDate }));
+    (d.removed || []).forEach(it => {
+      const date = (liveMeta[it.type] || {}).date || d.meta.sourceDate;
+      it.goneDate = date;
+      goneByPlate.set(it.plate, { ...it, date: date });
+    });
   }
+  removedVer++;
 }
 
 function useGroup() {
@@ -1626,6 +1696,8 @@ function inPlace(it, place) {
 
 function matchesText(it) {
   if (it.type !== state.type || !inPlace(it, state.place)) return false;
+  const inRange = numRange();
+  if (inRange && !inRange(it)) return false;
   if (state.q && !it.plate.replace("-", "").includes(state.q.replace("-", "").toUpperCase())) return false;
   if (state.starts && !it.digits.startsWith(state.starts)) return false;
   if (state.ends && !it.digits.endsWith(state.ends)) return false;
@@ -1639,19 +1711,314 @@ function matchesBase(it) {
   return true;
 }
 
+// 號碼區間：可以打 CGV-0001、CGV0001、只打英文 CGV，或只打數字 1000。
+// 一邊有英文、另一邊只有數字時，沿用同一組英文；兩邊都只有數字，就不分英文、只比數字。兩邊打反了會自動對調。
+function parseBound(s) {
+  const t = String(s || "").toUpperCase().replace(/[\s-]/g, "");
+  if (!t) return null;
+  const m = /^([A-Z]{2,3})?(\d{1,5})?$/.exec(t);
+  return m && (m[1] || m[2]) ? { pre: m[1] || "", num: m[2] ? +m[2] : null } : { bad: true };
+}
+
+const prefixOf = p => p[3] === "-" ? p.slice(0, 3) : p.slice(0, 2);
+let rangeA = null, rangeB = null, rangeFn = null, rangeBad = [false, false];
+
+function numRange() {
+  if (state.nFrom === rangeA && state.nTo === rangeB) return rangeFn;
+  rangeA = state.nFrom;
+  rangeB = state.nTo;
+  let a = parseBound(rangeA), b = parseBound(rangeB);
+  rangeBad = [!!(a && a.bad), !!(b && b.bad)];
+  if (a && a.bad) a = null;
+  if (b && b.bad) b = null;
+  if (!a && !b) return rangeFn = null;
+  if (a && b) {
+    if (!a.pre) a.pre = b.pre;
+    if (!b.pre) b.pre = a.pre;
+  }
+  const byPre = !!((a && a.pre) || (b && b.pre));
+  const cmp = (p1, n1, p2, n2) => byPre && p1 !== p2 ? (p1 < p2 ? -1 : 1) : n1 - n2;
+  let lo = a && [a.pre, a.num == null ? 0 : a.num], hi = b && [b.pre, b.num == null ? Infinity : b.num];
+  if (lo && hi && cmp(lo[0], lo[1], hi[0], hi[1]) > 0) {
+    lo = [b.pre, b.num == null ? 0 : b.num];
+    hi = [a.pre, a.num == null ? Infinity : a.num];
+  }
+  return rangeFn = it => {
+    const n = +it.digits, p = byPre ? prefixOf(it.plate) : "";
+    return (!lo || cmp(p, n, lo[0], lo[1]) >= 0) && (!hi || cmp(p, n, hi[0], hi[1]) <= 0);
+  };
+}
+
+let phType = "";
+
+// 號碼區間的提示：用這個車種最多的英文字頭
+function rangePlaceholders() {
+  if (phType === state.type || !items.length) return;
+  const c = new Map;
+  for (const it of items) if (it.type === state.type) c.set(prefixOf(it.plate), (c.get(prefixOf(it.plate)) || 0) + 1);
+  let pre = "", n = 0;
+  c.forEach((v, k) => {
+    if (v > n) {
+      n = v;
+      pre = k;
+    }
+  });
+  if (!pre) return;
+  phType = state.type;
+  const fmt = x => pre.length === 3 ? `${pre}-${String(x).padStart(4, "0")}` : pre + String(x).padStart(5, "0");
+  $("nFrom").placeholder = fmt(1);
+  $("nTo").placeholder = fmt(2000);
+}
+
+function renderRangeInputs() {
+  numRange();
+  [["nFrom", 0], ["nTo", 1]].forEach(([id, i]) => {
+    $(id).setAttribute("aria-invalid", String(rangeBad[i]));
+    $(id).parentNode.classList.toggle("bad", rangeBad[i]);
+  });
+  rangePlaceholders();
+}
+
+const addDays = (d, n) => {
+  const t = Date.parse(d + "T00:00:00Z");
+  return isNaN(t) ? "" : new Date(t + n * 864e5).toISOString().slice(0, 10);
+};
+const wd = d => "日一二三四五六"[new Date(d + "T00:00:00Z").getUTCDay()] || "";
+const spanLabel = sp => sp.from === sp.to ? md(sp.to) : `${md(sp.from)}～${md(sp.to)}`;
+const byGone = (a, b) => b.goneTime.localeCompare(a.goneTime) || a.digits.localeCompare(b.digits) || a.plate.localeCompare(b.plate);
+
+// 要看的被選走日期：goneFrom、goneTo 空白表示最新一天；超過紀錄的日期會收進來，一次最多 GONE_MAX 天
+function goneSpan(type = state.type) {
+  const latest = typeMeta(type).date || "";
+  const idx = goneStore[groupOf(type)].index;
+  if (!idx) return { from: latest, to: latest, latest: latest, first: latest, hist: !!(state.goneFrom || state.goneTo), capped: false };
+  const first = !idx.bad && idx.days.length && idx.days[idx.days.length - 1][0] < latest ? idx.days[idx.days.length - 1][0] : latest;
+  if (idx.bad) return { from: latest, to: latest, latest: latest, first: latest, hist: false, capped: false };
+  let b = state.goneTo && state.goneTo < latest ? state.goneTo : latest;
+  let a = state.goneFrom || b;
+  if (a > b) [a, b] = [b, a];
+  if (a < first) a = first;
+  if (b < a) b = a;
+  const min = addDays(b, 1 - GONE_MAX);
+  const capped = a < min;
+  if (capped) a = min;
+  return { from: a, to: b, latest: latest, first: first, hist: a !== latest || b !== latest, capped: capped };
+}
+
+// 這段期間有資料的日期（新到舊）；最新一天用目前資料裡的 removed
+function goneDays(sp) {
+  const idx = goneStore[state.group].index;
+  const out = sp.to === sp.latest ? [sp.latest] : [];
+  if (idx && !idx.bad) for (const [d] of idx.days) if (d >= sp.from && d <= sp.to && d !== sp.latest) out.push(d);
+  return out.sort().reverse();
+}
+
+function goneToday() {
+  const k = removedVer + "|" + state.type;
+  if (goneToday.k !== k) {
+    goneToday.k = k;
+    goneToday.v = removed.filter(it => it.type === state.type).sort(byGone);
+  }
+  return goneToday.v;
+}
+
+function goneList(sp) {
+  const k = [goneVer, removedVer, state.group, state.type, sp.from, sp.to, sp.latest].join("|");
+  if (goneList.k === k) return goneList.v;
+  const s = goneStore[state.group], out = [];
+  for (const d of goneDays(sp)) {
+    const part = d === sp.latest ? goneToday() : (s.days.get(d) || new Map).get(state.type) || [];
+    for (const it of part) out.push(it);
+  }
+  goneList.k = k;
+  goneList.v = out;
+  return out;
+}
+
+// 還有哪幾天沒讀到：回傳 null 表示都讀好了
+function goneWait(sp) {
+  const g = state.group, s = goneStore[g];
+  if (!s.index) return { done: 0, total: 0 };
+  const days = goneDays(sp).filter(d => d !== sp.latest);
+  days.forEach(d => {
+    if (s.failed.has(d) && Date.now() - s.failed.get(d) > 30000) {
+      s.failed.delete(d);
+      s.days.delete(d);
+    }
+  });
+  const miss = days.filter(d => !s.days.has(d));
+  if (!miss.length) return null;
+  miss.forEach(d => queueGone(g, d));
+  return { done: days.length - miss.length, total: days.length };
+}
+
+function loadGoneIndex(g) {
+  const s = goneStore[g];
+  if (s.loadingIndex) return;
+  s.loadingIndex = true;
+  s.stale = false;
+  fetch(`data/${g}-gone/index.json`, { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : null)
+    .catch(() => null)
+    .then(d => {
+      s.loadingIndex = false;
+      s.at = Date.now();
+      const days = d && Array.isArray(d.types) && Array.isArray(d.days)
+        ? d.days.filter(x => Array.isArray(x) && /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && Array.isArray(x[1])).sort((x, y) => x[0] < y[0] ? 1 : -1)
+        : null;
+      if (days) s.index = { types: d.types, days: days };
+      else if (!s.index || s.index.bad) s.index = { types: [], days: [], bad: true };
+      goneVer++;
+      if (state.group === g) render();
+    });
+}
+
+const goneQueue = [];
+let goneActive = 0;
+
+function queueGone(g, d) {
+  const s = goneStore[g];
+  if (s.pending.has(d)) return;
+  s.pending.add(d);
+  goneQueue.push([g, d]);
+  pumpGone();
+}
+
+function pumpGone() {
+  while (goneActive < 6 && goneQueue.length) {
+    const [g, d] = goneQueue.shift();
+    goneActive++;
+    fetchGoneDay(g, d).then(() => {
+      goneActive--;
+      pumpGone();
+      if (state.group === g && state.removedOnly) render();
+    });
+  }
+}
+
+async function fetchGoneDay(g, d) {
+  const s = goneStore[g];
+  try {
+    const r = await fetch(`data/${g}-gone/${d}.json`, { cache: "no-cache" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const map = decodeGoneDay(await r.json(), d);
+    s.days.set(d, map);
+    s.failed.delete(d);
+    map.forEach(list => list.forEach(it => {
+      const o = goneHist.get(it.plate);
+      if (!o || o.goneDate < d) goneHist.set(it.plate, it);
+    }));
+  } catch (e) {
+    s.days.set(d, new Map);
+    s.failed.set(d, Date.now());
+  }
+  s.pending.delete(d);
+  goneVer++;
+}
+
+// 一天的檔案：g 每一列是 [時間, 監理站, 車種, 英文字頭, 號碼]，號碼由小到大、存 36 進位的差值（用 . 分開）
+function decodeGoneDay(d, date) {
+  const byType = new Map, T = d && d.types || [], O = d && d.offices || [];
+  for (const row of d && Array.isArray(d.g) ? d.g : []) {
+    const [h, o, t, pre, nums] = row;
+    const type = T[t], office = O[o];
+    if (!TYPES.includes(type) || !office || !/^[A-Z]{2,3}$/.test(pre) || typeof nums !== "string") continue;
+    const time = /^\d{2}:\d{2}$/.test(h) ? h : "", w = pre.length === 3 ? 4 : 5;
+    let list = byType.get(type);
+    if (!list) byType.set(type, list = []);
+    let n = 0;
+    for (const x of nums.split(".")) {
+      n += parseInt(x, 36);
+      if (!(n >= 0 && n < 10 ** w)) break;
+      const digits = String(n).padStart(w, "0");
+      list.push({ plate: w === 4 ? `${pre}-${digits}` : pre + digits, digits: digits, kind: kindOf(digits), luck: null, type: type, office: String(office), goneTime: time, goneDate: date, date: date, gone: true, isNew: false, newTime: "", tag: "" });
+    }
+  }
+  byType.forEach(list => list.sort(byGone));
+  return byType;
+}
+
+// 這個車種在一段期間被選走幾面（不看其他篩選）；紀錄還沒讀到時回傳 null
+function spanCount(sp, type, todayN) {
+  const idx = goneStore[groupOf(type)].index, ok = !!(idx && !idx.bad);
+  if (sp.hist && !ok) return null;
+  let n = sp.to === sp.latest ? todayN : 0;
+  if (ok) {
+    const k = idx.types.indexOf(type);
+    if (k >= 0) for (const [d, c] of idx.days) if (d >= sp.from && d <= sp.to && d !== sp.latest) n += +c[k] || 0;
+  }
+  return n;
+}
+
+function goneStale(g, oldDate) {
+  const s = goneStore[g];
+  s.stale = true;
+  if (oldDate) [...s.days.keys()].forEach(d => {
+    if (d >= addDays(oldDate, -1)) s.days.delete(d);
+  });
+  goneVer++;
+}
+
+function renderGoneRow(sp) {
+  const row = $("goneRow");
+  row.hidden = !(loaded && state.removedOnly && sp);
+  if (row.hidden) return;
+  const idx = goneStore[state.group].index, ok = !!(idx && !idx.bad), n0 = goneToday().length;
+  const min = addDays(sp.latest, 1 - GONE_MAX), allFrom = sp.first < min ? min : sp.first;
+  const presets = { "0": ["", `最新 ${md(sp.latest)}`], "7": [addDays(sp.latest, -6), "近 7 天"], "30": [addDays(sp.latest, -29), "近 30 天"], all: [allFrom, allFrom === sp.first ? "全部" : `近 ${GONE_MAX} 天`] };
+  row.querySelectorAll("[data-span]").forEach(b => {
+    const k = b.dataset.span, [from, label] = presets[k];
+    const n = spanCount({ from: from || sp.latest, to: sp.latest, latest: sp.latest, hist: !!from && from < sp.latest }, state.type, n0);
+    b.innerHTML = `${label}<span class="cnt">${n == null ? "" : fmtN(n)}</span>`;
+    b.setAttribute("aria-pressed", String(k === "0" ? !sp.hist : !state.goneTo && state.goneFrom === from));
+    b.disabled = k !== "0" && !ok;
+    b.classList.toggle("zero", n === 0);
+  });
+  [$("gFrom"), $("gTo")].forEach((el, i) => {
+    el.min = ok ? sp.first : sp.latest;
+    el.max = sp.latest;
+    el.disabled = !ok;
+    if (document.activeElement !== el) el.value = i ? sp.to : sp.from;
+  });
+  $("goneNote").textContent = !idx ? "讀取被選走紀錄…"
+    : idx.bad ? "被選走紀錄暫時讀不到，先顯示最新一天。"
+    : `紀錄從 ${md(sp.first)} 開始，日期是資料更新時發現號碼被選走的那天；一次最多查 ${GONE_MAX} 天。`;
+}
+
+// 每天被選走幾面（套用目前所有篩選），點一天只看那天
+function renderGoneDays(sp, hits) {
+  const box = $("goneDays");
+  const days = hits && sp ? goneDays(sp) : [];
+  box.hidden = days.length < 2;
+  if (box.hidden) return;
+  const per = new Map(days.map(d => [d, 0]));
+  for (const it of hits) if (per.has(it.goneDate)) per.set(it.goneDate, per.get(it.goneDate) + 1);
+  let max = 1, total = 0;
+  per.forEach(n => {
+    max = Math.max(max, n);
+    total += n;
+  });
+  const old = box.querySelector(".gd"), left = old ? old.scrollLeft : 0, failed = goneStore[state.group].failed;
+  box.innerHTML = `<p class="gd-head"><b>每天被選走</b><span>${spanLabel(sp)} 共 ${fmtN(total)} 面・點日期只看那天</span></p><ol class="gd">` + days.map(d => {
+    const n = per.get(d), on = goneDay === d, bad = failed.has(d);
+    return `<li><button type="button" data-day="${d}" aria-pressed="${on}" aria-label="${md(d)}（${wd(d)}）${bad ? "讀取失敗" : `被選走 ${fmtN(n)} 面`}，${on ? "再點一次看整段" : "只看這天"}"><b>${bad ? "—" : fmtN(n)}</b><i style="height:${bad ? 0 : Math.max(3, Math.round(n / max * 100))}%"></i><span>${md(d)}</span><small>${wd(d)}</small></button></li>`;
+  }).join("") + `</ol>`;
+  box.querySelector(".gd").scrollLeft = left;
+}
+
 const matchesPattern = it => !state.pattern || PATTERNS[state.pattern](it);
 const birthOn = () => state.birthOnly && !!XI;
 const LK = it => it.luck || (it.luck = luckOf(it.digits));
 const luckOk = (it, keys, b) => keys.every(k => LK(it)[k] === "g") && (!b || birthOf(it.digits).ok);
 const matchesLuck = it => luckOk(it, state.luck, birthOn());
 
-function sorted(list) {
+function sorted(list, key = state.sort) {
   const byNum = (a, b) => a.digits.localeCompare(b.digits) || a.plate.localeCompare(b.plate);
-  if (state.sort === "num-desc") return list.sort((a, b) => byNum(b, a));
-  if (state.sort === "luck") return list.sort((a, b) => LK(b).score - LK(a).score || byNum(a, b));
-  if (state.sort === "birth" && XI) return list.sort((a, b) => birthOf(b.digits).score - birthOf(a.digits).score || LK(b).score - LK(a).score || byNum(a, b));
-  if (state.sort === "office") return list.sort((a, b) => orderOf(a.office) - orderOf(b.office) || a.office.localeCompare(b.office) || byNum(a, b));
-  if (state.sort === "new") return list.sort((a, b) => b.isNew - a.isNew || b.newTime.localeCompare(a.newTime) || byNum(a, b));
+  if (key === "num-desc") return list.sort((a, b) => byNum(b, a));
+  if (key === "luck") return list.sort((a, b) => LK(b).score - LK(a).score || byNum(a, b));
+  if (key === "birth" && XI) return list.sort((a, b) => birthOf(b.digits).score - birthOf(a.digits).score || LK(b).score - LK(a).score || byNum(a, b));
+  if (key === "office") return list.sort((a, b) => orderOf(a.office) - orderOf(b.office) || a.office.localeCompare(b.office) || byNum(a, b));
+  if (key === "new") return list.sort((a, b) => b.isNew - a.isNew || b.newTime.localeCompare(a.newTime) || byNum(a, b));
   return list.sort(byNum);
 }
 
@@ -1686,7 +2053,8 @@ const luckHTML = (L, cls, d) => `<div class="${cls}">${L.html || (L.html = luckL
 function cardHTML(it) {
   const kind = it.kind && it.kind !== "一對" ? `<span class="tg-kind">${esc(it.kind)}</span>` : "";
   if (it.gone) {
-    return `<li class="pl gone"><div class="pl-art" role="button" tabindex="0" data-plate="${esc(it.plate)}" aria-label="${esc(it.plate)}，已被選走，看詳細">${plateHTML(it.plate, it.type)}<span class="stamp">已被選走${it.goneTime ? `<b>${esc(it.goneTime)}</b>` : ""}</span></div><div class="pl-cap"><span class="pl-office">${esc(it.office)}</span></div>${kind ? `<div class="pl-tags">${kind}</div>` : ""}${luckHTML(LK(it), "pl-luck", it.digits)}</li>`;
+    const when = (stampDate && it.goneDate ? md(it.goneDate) + (it.goneTime ? " " : "") : "") + (it.goneTime || "");
+    return `<li class="pl gone"><div class="pl-art" role="button" tabindex="0" data-plate="${esc(it.plate)}" aria-label="${esc(it.plate)}，${when ? esc(when) + " " : ""}已被選走，看詳細">${plateHTML(it.plate, it.type)}<span class="stamp">已被選走${when ? `<b>${esc(when)}</b>` : ""}</span></div><div class="pl-cap"><span class="pl-office">${esc(it.office)}</span></div>${kind ? `<div class="pl-tags">${kind}</div>` : ""}${luckHTML(LK(it), "pl-luck", it.digits)}</li>`;
   }
   const on = favs.includes(it.plate);
   const tags = (it.isNew ? `<span class="tg-new">${md(typeMeta(it.type).date)}${it.newTime ? " " + esc(it.newTime) : ""} 新增</span>` : "") + kind + (it.tag ? `<span class="tg-tag">${esc(it.tag)}</span>` : "");
@@ -1696,7 +2064,7 @@ function cardHTML(it) {
 const SKELETON = Array.from({ length: 8 }, () => '<li class="pl sk" aria-hidden="true"><div class="plate"></div><div class="sk-line"></div></li>').join("");
 
 function moreCount() {
-  return [state.q, state.starts, state.ends, state.pattern, state.favOnly, state.newOnly, state.removedOnly, birthOn()].filter(Boolean).length + state.luck.length;
+  return [state.q, state.starts, state.ends, state.nFrom || state.nTo, state.pattern, state.favOnly, state.newOnly, state.removedOnly, birthOn()].filter(Boolean).length + state.luck.length;
 }
 
 function setMore(open) {
@@ -1705,7 +2073,7 @@ function setMore(open) {
 }
 
 function isFiltered() {
-  return !!(state.place || state.q || state.starts || state.ends || state.pattern || state.luck.length || birthOn() || state.favOnly || state.newOnly || state.removedOnly);
+  return !!(state.place || state.q || state.starts || state.ends || state.nFrom || state.nTo || state.pattern || state.luck.length || birthOn() || state.favOnly || state.newOnly || state.removedOnly);
 }
 
 function renderChips(base) {
@@ -1753,34 +2121,57 @@ function renderPick() {
   const tc = typeCount(state.type);
   const tm = typeMeta(state.type);
   if (loaded && state.pattern === "流標牌" && !tc.tagged) state.pattern = "";
-  const goneOfType = removed.filter(it => it.type === state.type);
-  if (loaded && state.removedOnly && !goneOfType.length) state.removedOnly = false;
-  const base = state.removedOnly ? removed.filter(matchesText) : items.filter(matchesBase);
+  const gs = goneStore[state.group];
+  if (loaded && state.removedOnly && (!gs.index || gs.stale || (gs.index.bad && Date.now() - gs.at > 60000))) loadGoneIndex(state.group);
+  const today = loaded ? goneToday() : [];
+  // 被選走：最新一天直接用目前資料；其他日期讀 data/*-gone/，讀好之前先顯示讀取中
+  const sp = loaded && state.removedOnly ? goneSpan() : null;
+  let pool = null, wait = null;
+  if (sp) {
+    if (!sp.hist) pool = today;
+    else if (!(wait = goneWait(sp))) pool = goneList(sp);
+  }
+  const pending = !!(sp && !pool);
+  const multi = !!(sp && sp.hist && sp.from !== sp.to);
+  if (!multi || goneDay < sp.from || goneDay > sp.to) goneDay = "";
+  stampDate = !!(sp && sp.hist);
+  const luckOn = state.luck.length || birthOn();
+  const all = state.removedOnly ? (pool || []).filter(matchesText) : items.filter(matchesBase);
+  const base = goneDay ? all.filter(it => it.goneDate === goneDay) : all;
   const pat = base.filter(matchesPattern);
-  const hits = state.luck.length || birthOn() ? pat.filter(matchesLuck) : pat;
-  const list = state.removedOnly ? hits.sort((a, b) => b.goneTime.localeCompare(a.goneTime) || a.digits.localeCompare(b.digits)) : sorted(hits);
+  const hits = luckOn ? pat.filter(matchesLuck) : pat;
+  const dayHits = multi && pool ? (goneDay ? all.filter(it => matchesPattern(it) && (!luckOn || matchesLuck(it))) : hits) : null;
+  const list = state.removedOnly ? (state.goneSort === "gone" ? hits : sorted(hits, state.goneSort)) : sorted(hits);
   const newCount = tc.nNew;
   currentList = list;
   shown = Math.min(Math.max(FIRST, keepShown), list.length);
   keepShown = 0;
-  $("grid").innerHTML = loaded ? list.slice(0, shown).map(cardHTML).join("") : SKELETON;
+  $("grid").innerHTML = loaded && !pending ? list.slice(0, shown).map(cardHTML).join("") : SKELETON;
   $("noData").hidden = !(loaded && items.length === 0);
-  $("empty").hidden = !(items.length > 0 && list.length === 0);
+  $("empty").hidden = !(items.length > 0 && list.length === 0 && !pending);
+  $("emptyTitle").textContent = state.removedOnly ? "沒有被選走的號碼" : "沒有符合條件的號碼";
+  $("emptyText").textContent = state.removedOnly ? "這段日期、這些條件下沒有號碼被選走，可以換個日期或放寬篩選。" : "試著放寬篩選條件。";
   let s;
   if (!loaded) s = "讀取中…";
   else if (!items.length) s = "—";
-  else if (state.removedOnly) s = countHTML(list.length, "面") + `<span class="nw">${md(tm.date)} 被選走</span>`;
+  else if (state.removedOnly && pending) s = `<span class="nw">讀取被選走紀錄…${wait && wait.total ? ` ${wait.done}/${wait.total} 天` : ""}</span>`;
+  else if (state.removedOnly) {
+    const bad = sp.hist ? goneDays(sp).filter(d => gs.failed.has(d)).length : 0;
+    s = countHTML(list.length, "面") + `<span class="nw">${goneDay ? md(goneDay) : spanLabel(sp)} 被選走</span>` +
+      (sp.capped ? `<span class="nw">一次最多 ${GONE_MAX} 天</span>` : "") +
+      (bad ? `<span class="nw bad">有 ${bad} 天讀取失敗，稍後再試</span>` : "");
+  }
   else if (isFiltered()) s = countHTML(list.length, "面符合") + `<span class="nw">共 ${fmtN(tc.n)} 面</span>` + (birthOn() ? `<span class="nw xi">合喜用 ${xiNames(1)}</span>` : "");
   else s = countHTML(list.length, "面可選") + (tm.prevDate && newCount ? `<span class="nw plus">${md(tm.date)} 新增 ${fmtN(newCount)}</span>` : "");
   $("summaryText").innerHTML = s;
   // 資料還沒到之前先佔好「新增」「被選走」的位置，資料到了才不會把下面擠下去
   const day = loaded ? tm.date : tpeParts(Date.now()).date;
   const goneBtn = $("removedOnly");
-  goneBtn.hidden = loaded && !goneOfType.length && !state.removedOnly;
+  const nSpan = sp && sp.hist ? spanCount(sp, state.type, today.length) : null;
   goneBtn.disabled = !loaded;
-  goneBtn.innerHTML = `${md(day)} 被選走<span class="cnt">${loaded ? fmtN(goneOfType.length) : ""}</span>`;
+  goneBtn.innerHTML = sp && sp.hist ? `被選走<span class="cnt">${nSpan == null ? "" : fmtN(nSpan)}</span>` : `${md(day)} 被選走<span class="cnt">${loaded ? fmtN(today.length) : ""}</span>`;
   goneBtn.setAttribute("aria-pressed", String(state.removedOnly));
-  goneBtn.classList.toggle("zero", !loaded);
+  goneBtn.classList.toggle("zero", !loaded || (!(sp && sp.hist) && !today.length));
   const newBtn = $("newOnly");
   newBtn.hidden = loaded && !tm.prevDate;
   newBtn.disabled = !loaded;
@@ -1788,8 +2179,14 @@ function renderPick() {
   newBtn.setAttribute("aria-pressed", String(state.newOnly));
   newBtn.classList.toggle("zero", !newCount);
   $("favOnly").setAttribute("aria-pressed", String(state.favOnly));
-  renderChips(state.luck.length || birthOn() ? base.filter(matchesLuck) : base);
+  renderChips(luckOn ? base.filter(matchesLuck) : base);
   renderLuckChips(pat);
+  renderGoneRow(sp);
+  renderGoneDays(sp, dayHits);
+  renderRangeInputs();
+  const so = $("sortGone");
+  so.hidden = so.disabled = !state.removedOnly;
+  $("sort").value = state.removedOnly ? state.goneSort : state.sort;
   $("newHint").hidden = !(loaded && items.length && !tm.prevDate);
   $("reset").hidden = !isFiltered();
   const nMore = moreCount();
@@ -1801,7 +2198,7 @@ function renderPick() {
 function favStatus(p) {
   const it = byPlate.get(p);
   if (it) return { type: it.type, alert: false, html: `<b>${esc(it.office)}</b><span>${esc(it.type)}</span>` };
-  const g = goneByPlate.get(p);
+  const g = goneByPlate.get(p) || goneHist.get(p);
   if (g) return { type: g.type, alert: true, html: `<b class="bad">${md(g.date)}${g.goneTime ? " " + esc(g.goneTime) : ""} 被選走</b><span>${esc(g.office)}</span>` };
   if (store.car && store.moto && store.car.items.length && store.moto.items.length) {
     return { type: "", alert: true, html: `<b class="bad">清單裡已經沒有這個號碼</b><span>可能已被選走</span>` };
@@ -2207,12 +2604,17 @@ function updateTabCounts() {
     box.innerHTML = types.map(t => `<button role="tab" type="button" data-type="${esc(t)}" aria-selected="false">${swatchHTML(t)}<span class="t">${esc(t)}</span><span class="n"></span></button>`).join("");
   }
   const act = state.view === "bid" ? activeAuctions() : [];
+  const goneN = {};
+  if (state.removedOnly) removed.forEach(it => goneN[it.type] = (goneN[it.type] || 0) + 1);
   box.querySelectorAll("button").forEach(b => {
     const t = b.dataset.type;
     b.setAttribute("aria-selected", String(t === state.type));
     let label = "";
     if (state.view === "bid") {
       label = loaded ? `<b>${act.filter(a => a.type === t).length}</b> 場` : "";
+    } else if (items.length && state.removedOnly) {
+      const n = spanCount(goneSpan(t), t, goneN[t] || 0);
+      label = n == null ? "" : `<b>${fmtN(n)}</b> 面<i class="out">被選走</i>`;
     } else if (items.length) {
       const c = typeCount(t);
       label = `<b>${fmtN(c.n)}</b> 面` + (c.nNew ? `<i>新增 ${fmtN(c.nNew)}</i>` : "");
@@ -2308,11 +2710,18 @@ function stateToQuery() {
     if (state.q) q.set("q", state.q);
     if (state.starts) q.set("s", state.starts);
     if (state.ends) q.set("e", state.ends);
+    if (state.nFrom) q.set("nf", state.nFrom);
+    if (state.nTo) q.set("nt", state.nTo);
     if (state.pattern) q.set("k", state.pattern);
     if (state.luck.length) q.set("j", state.luck.join(""));
     if (state.sort !== "num-asc") q.set("o", state.sort);
     if (state.newOnly) q.set("n", "1");
-    if (state.removedOnly) q.set("r", "1");
+    if (state.removedOnly) {
+      q.set("r", "1");
+      if (state.goneFrom) q.set("gf", state.goneFrom);
+      if (state.goneTo) q.set("gt", state.goneTo);
+      if (state.goneSort !== "gone") q.set("gs", state.goneSort);
+    }
   }
   return q.toString();
 }
@@ -2344,6 +2753,16 @@ function readUrl() {
   if (SORTS.includes(o)) state.sort = o;
   state.newOnly = q.get("n") === "1";
   state.removedOnly = !state.newOnly && q.get("r") === "1";
+  const code = x => (x || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 9);
+  const day = x => /^\d{4}-\d{2}-\d{2}$/.test(x || "") ? x : "";
+  state.nFrom = code(q.get("nf"));
+  state.nTo = code(q.get("nt"));
+  state.goneFrom = day(q.get("gf"));
+  state.goneTo = day(q.get("gt"));
+  const gs = q.get("gs");
+  if (SORTS.includes(gs)) state.goneSort = gs;
+  $("nFrom").value = state.nFrom;
+  $("nTo").value = state.nTo;
   $("q").value = state.q;
   $("starts").value = state.starts;
   $("ends").value = state.ends;
@@ -2359,10 +2778,11 @@ function describeState() {
     if (state.starts) parts.push(`開頭 ${state.starts}`);
     if (state.ends) parts.push(`結尾 ${state.ends}`);
     if (state.q) parts.push(`含 ${state.q}`);
+    if (state.nFrom || state.nTo) parts.push(`號碼 ${state.nFrom || "最小"}～${state.nTo || "最大"}`);
     if (state.pattern) parts.push(state.pattern === "無0" ? "不含 0" : state.pattern);
     if (state.luck.length) parts.push("吉：" + state.luck.map(k => LUCK_NAME[k].replace(" ", "")).join("、"));
     if (state.newOnly) parts.push("新增");
-    if (state.removedOnly) parts.push("今天被選走");
+    if (state.removedOnly) parts.push(`${spanLabel(goneSpan())} 被選走`);
   }
   return "選牌標牌｜" + parts.join("・");
 }
@@ -2399,8 +2819,9 @@ async function shareCurrent() {
 }
 
 function resetFilters() {
-  Object.assign(state, { place: "", q: "", starts: "", ends: "", pattern: "", luck: [], birthOnly: false, favOnly: false, newOnly: false, removedOnly: false });
-  ["q", "starts", "ends"].forEach(id => $(id).value = "");
+  Object.assign(state, { place: "", q: "", starts: "", ends: "", nFrom: "", nTo: "", pattern: "", luck: [], birthOnly: false, favOnly: false, newOnly: false, removedOnly: false, goneFrom: "", goneTo: "" });
+  goneDay = "";
+  ["q", "starts", "ends", "nFrom", "nTo"].forEach(id => $(id).value = "");
   $("place").value = "";
   render();
 }
@@ -2561,7 +2982,7 @@ function openPlate(plate) {
 function renderPlate() {
   const plate = pdPlate;
   const live = byPlate.get(plate);
-  const it = live || goneByPlate.get(plate);
+  const it = live || goneByPlate.get(plate) || goneHist.get(plate);
   if (!it) return closeSheet($("plateSheet"));
   const d = it.digits || /(\d+)$/.exec(plate)[1];
   const L = luckOf(d);
@@ -2628,6 +3049,7 @@ async function refreshData(force, quiet) {
       store[g] = next;
       GROUPS[g].forEach(t => delete liveMeta[t]);
       await restoreLive(g);
+      goneStale(g, cur.meta.sourceDate);
       changed = true;
     }
   } finally {
@@ -2749,6 +3171,7 @@ function applyLive(type, time, rows, aucs) {
   d.removed = (d.removed || []).filter(it => it.type !== type).concat(keep, gone);
   if (aucs) d.auctions = d.auctions.filter(a => a.type !== type).concat(aucs);
   d.counts = countTypes(d.items);
+  if (!sameDay) goneStore[g].stale = true;
   liveMeta[type] = { date: date, prevDate: sameDay ? base.prevDate : base.date, time: time };
   return true;
 }
@@ -2857,6 +3280,10 @@ $("q").addEventListener("input", e => {
   state[id] = e.target.value;
   render();
 }));
+["nFrom", "nTo"].forEach(id => $(id).addEventListener("input", e => {
+  state[id] = e.target.value.trim().toUpperCase().slice(0, 9);
+  render();
+}));
 document.querySelectorAll("[data-pattern]").forEach(c => c.addEventListener("click", () => {
   state.pattern = state.pattern === c.dataset.pattern ? "" : c.dataset.pattern;
   render();
@@ -2947,6 +3374,30 @@ $("newOnly").addEventListener("click", () => {
 $("removedOnly").addEventListener("click", () => {
   state.removedOnly = !state.removedOnly;
   if (state.removedOnly) state.newOnly = false;
+  goneDay = "";
+  render();
+});
+document.querySelectorAll("[data-span]").forEach(b => b.addEventListener("click", () => {
+  const sp = goneSpan(), k = b.dataset.span, min = addDays(sp.latest, 1 - GONE_MAX);
+  state.goneTo = "";
+  state.goneFrom = k === "0" ? "" : k === "all" ? (sp.first < min ? min : sp.first) : addDays(sp.latest, 1 - +k);
+  goneDay = "";
+  render();
+}));
+["gFrom", "gTo"].forEach(id => {
+  $(id).addEventListener("change", e => {
+    const v = /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) ? e.target.value : "";
+    if (id === "gFrom") state.goneFrom = v;
+    else state.goneTo = v && v < (typeMeta(state.type).date || "") ? v : "";
+    goneDay = "";
+    render();
+  });
+  $(id).addEventListener("blur", () => renderGoneRow(loaded && state.removedOnly ? goneSpan() : null));
+});
+$("goneDays").addEventListener("click", e => {
+  const b = e.target.closest("[data-day]");
+  if (!b) return;
+  goneDay = goneDay === b.dataset.day ? "" : b.dataset.day;
   render();
 });
 $("favOnly").addEventListener("click", () => {
@@ -2954,7 +3405,8 @@ $("favOnly").addEventListener("click", () => {
   render();
 });
 $("sort").addEventListener("change", e => {
-  state.sort = e.target.value;
+  if (state.removedOnly) state.goneSort = e.target.value;
+  else state.sort = e.target.value;
   render();
 });
 $("reset").addEventListener("click", resetFilters);
