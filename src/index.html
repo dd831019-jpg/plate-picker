@@ -2526,12 +2526,20 @@ async function loadBids(office, force) {
   const next = { data: c.data || null, checked: Date.now() };
   try {
     const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 10000);
+    const t = setTimeout(() => ctl.abort(), 20000);
     const r = await fetch(BIDS_API + encodeURIComponent(office), { cache: "no-store", signal: ctl.signal });
     clearTimeout(t);
     const d = await r.json();
     if (d && d.office === office && Array.isArray(d.rows) && d.fetchedAt) next.data = d;
-  } catch (e) {}
+    else throw new Error("bad");
+  } catch (e) {
+    // 沒讀到（監理服務網偶爾很慢）：8 秒後自動再試，不用等下一次 30 秒的更新
+    next.err = true;
+    next.checked = 0;
+    setTimeout(() => {
+      if ($("aucSheet").open && aucCur && aucCur.office === office && isLive(aucCur, Date.now())) loadBids(office, true);
+    }, 8000);
+  }
   bidCache.set(office, next);
   if (aucCur && aucCur.office === office) renderAuction();
   if (state.view === "bid" && !$("bidView").hidden) renderBid();
@@ -2561,7 +2569,7 @@ function renderAuction() {
   if (!live) {
     bids = `<p class="pd-none">${ended ? "這次競標已經結束。" : `${fmtTime(a.start)} 開始競標，開始後可以看每個號碼的出價。`}</p>`;
   } else if (!d) {
-    bids = `<p class="pd-none">${c.busy ? "正在讀取監理服務網的出價…" : `每個號碼的即時出價請到<a href="${MVDIS_LIVE}" target="_blank" rel="noopener">監理服務網「競標中號牌查詢」</a>，選${esc(a.office)}查看。`}</p>`;
+    bids = `<p class="pd-none">${c.busy ? "正在讀取監理服務網的出價…" : `${c.err ? "這次沒讀到出價（監理服務網回應較慢），幾秒後會自動再試。" : ""}每個號碼的即時出價也可以到<a href="${MVDIS_LIVE}" target="_blank" rel="noopener">監理服務網「競標中號牌查詢」</a>，選${esc(a.office)}查看。`}</p>`;
   } else {
     const spans = aucSpans(a);
     const list = d.rows.filter(r => inSpans(r.plate, spans)).sort((x, y) => y.price - x.price || y.bids - x.bids || x.plate.localeCompare(y.plate));
