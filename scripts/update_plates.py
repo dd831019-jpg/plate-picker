@@ -446,6 +446,7 @@ def load_previous(path):
             "removed": removed,
             "auctions": [a for d in docs for a in (d.get("auctions") or [])],
             "signature": head.get("sourceSignature"),
+            "down": any(d.get("sourceDown") for d in docs),
             "complete": all(d.get("sourceSignature") == head.get("sourceSignature") for d in docs) and len(docs) == len(GROUPS),
         }
     except Exception as e:
@@ -562,13 +563,57 @@ def write_json(path, obj):
     os.replace(tmp, path)
 
 
+def car16_down(out_dir, prev_dir, err):
+    """car16 連不上時：選牌資料維持上一份，標牌改用 platebid（同樣來自監理服務網）更新。
+    不讓這一輪失敗（避免每 15 分鐘寄一封失敗信）；只有每天 09:00 那一輪還連不上時才失敗一次，讓本人知道。"""
+    now = datetime.now(timezone.utc)
+    tpe = now.astimezone(TPE)
+    note = f"car16 連不上（{str(err)[:120]}）"
+    print(f"::warning::{note}，選牌資料維持上一份，標牌改用 platebid 更新")
+    if not prev_dir or not os.path.isdir(prev_dir):
+        raise err
+    docs = {}
+    for g in GROUPS:
+        f = os.path.join(prev_dir, f"{g}.json")
+        if not os.path.exists(f):
+            raise err
+        with open(f, encoding="utf-8") as fh:
+            docs[g] = json.load(fh)
+    since = next((d.get("sourceDown") for d in docs.values() if d.get("sourceDown")), None) or now.isoformat(timespec="seconds")
+    keep = [a for d in docs.values() for a in (d.get("auctions") or []) if parse_time(a["end"]) > now]
+    warnings = [f"{note}，選牌資料維持上一份"]
+    try:
+        pb, _ = fetch_platebid_auctions(now)
+        auctions, added = merge_auctions(keep, pb)
+        if added:
+            warnings.append(f"標牌另從 platebid 補了 {added} 筆公告")
+    except Exception as e:
+        auctions = keep
+        warnings.append(f"platebid 也連不上，標牌沿用前一份還沒結束的公告：{e}")
+    changed = False
+    for g, d in docs.items():
+        new_auc = [a for a in auctions if GROUP_OF[a["type"]] == g]
+        if new_auc != (d.get("auctions") or []) or d.get("sourceDown") != since:
+            d["auctions"] = new_auc
+            d["sourceDown"] = since
+            d["warnings"] = warnings
+            write_json(os.path.join(out_dir, f"{g}.json"), d)
+            changed = True
+    print(json.dumps({"car16Down": since, "auctions": len(auctions), "changed": changed, "warnings": warnings}, ensure_ascii=False))
+    if tpe.hour == 9 and tpe.minute < 15:
+        sys.exit(f"car16 從 {parse_time(since).astimezone(TPE):%m/%d %H:%M} 起連不上，選牌資料沒有更新（每天 09:00 提醒一次）")
+
+
 def main():
     if len(sys.argv) not in (2, 3):
         sys.exit("用法：python3 update_plates.py 輸出資料夾 [前一份資料]")
     out_dir = sys.argv[1]
     prev = load_previous(sys.argv[2] if len(sys.argv) == 3 else None)
-    signature = source_signature()
-    if prev and prev["complete"] and set(TYPES) <= prev["types"] and prev["signature"] == signature:
+    try:
+        signature = source_signature()
+    except Exception as e:
+        return car16_down(out_dir, sys.argv[2] if len(sys.argv) == 3 else None, e)
+    if prev and prev["complete"] and set(TYPES) <= prev["types"] and prev["signature"] == signature and not prev.get("down"):
         print(json.dumps({"unchanged": True, "sourceSignature": signature}, ensure_ascii=False))
         return
 
