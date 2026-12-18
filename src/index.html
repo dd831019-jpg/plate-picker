@@ -1047,7 +1047,7 @@ a { color: inherit }
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p class="foot-src">資料來源：car16 車牌查詢、監理服務網。資料可能有幾分鐘延遲，實際可選號碼、標牌與出價以<a href="https://www.mvdis.gov.tw/m3-emv/plate/index" target="_blank" rel="noopener">監理服務網</a>為準。</p>
+    <p class="foot-src">資料來源：監理服務網等公開資料。資料可能有幾分鐘延遲，實際可選號碼、標牌與出價以<a href="https://www.mvdis.gov.tw/m3-emv/plate/index" target="_blank" rel="noopener">監理服務網</a>為準。</p>
     <a class="foot-ad" id="footAd" href="https://not-normal.co/" target="_blank" rel="noopener"><b>NOTNORMAL</b><span id="footAdText">機車後照鏡・相機配件</span><i aria-hidden="true">›</i></a>
   </div>
 </footer>
@@ -3248,7 +3248,7 @@ async function checkNow() {
     if (rows.length !== total) throw new Error("count");
     const aucs = await fetchAuctions(type).catch(() => null);
     if (!applyLive(type, time, rows, aucs)) {
-      toast("car16 的資料看起來不完整，先不更新");
+      toast("資料看起來不完整，先不更新");
       return;
     }
     saveLive(type, time, rows, aucs);
@@ -3256,7 +3256,7 @@ async function checkNow() {
     useGroup();
     toast(`已更新到 ${fmtTime(time)}`);
   } catch (e) {
-    toast("car16 暫時連不上，請稍後再試");
+    toast("選號資料暫時連不上，請稍後再試");
   } finally {
     checkingNow = false;
     setChecking(false);
