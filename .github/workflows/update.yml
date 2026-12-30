@@ -55,7 +55,7 @@ jobs:
           done
           exit 1
 
-      - name: 通知官網同步（選牌標牌改版時清掉 not-normal.co 的頁面快取）
+      - name: 通知官網同步（標牌改版時清掉 not-normal.co 的頁面快取）
         if: always()
         run: |
           # /plates/api/sync 會重新讀一次 GitHub Pages 的網頁，內容有變就清掉 WP Super Cache；

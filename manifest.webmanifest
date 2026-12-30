@@ -1,6 +1,6 @@
 {
-  "name": "選牌標牌",
-  "short_name": "選牌標牌",
+  "name": "標牌",
+  "short_name": "標牌",
   "description": "全台監理所站標牌公告與即時出價",
   "lang": "zh-TW",
   "start_url": "./",

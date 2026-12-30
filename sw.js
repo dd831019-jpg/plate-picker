@@ -1,4 +1,4 @@
-const CACHE = "plate-picker-v2";
+const CACHE = "plate-picker-v3";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "fonts/barlow-condensed-600.woff2", "fonts/barlow-condensed-700.woff2"];
 
 self.addEventListener("install", e => {
