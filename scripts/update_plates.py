@@ -565,9 +565,8 @@ def write_json(path, obj):
 
 def car16_down(out_dir, prev_dir, err):
     """car16 連不上時：選牌資料維持上一份，標牌改用 platebid（同樣來自監理服務網）更新。
-    不讓這一輪失敗（避免每 15 分鐘寄一封失敗信）；只有每天 09:00 那一輪還連不上時才失敗一次，讓本人知道。"""
+    這一輪算成功，不寄失敗信；每一輪都會再試一次，car16 恢復時自動接上。"""
     now = datetime.now(timezone.utc)
-    tpe = now.astimezone(TPE)
     note = f"car16 連不上（{str(err)[:120]}）"
     print(f"::warning::{note}，選牌資料維持上一份，標牌改用 platebid 更新")
     if not prev_dir or not os.path.isdir(prev_dir):
@@ -600,8 +599,6 @@ def car16_down(out_dir, prev_dir, err):
             write_json(os.path.join(out_dir, f"{g}.json"), d)
             changed = True
     print(json.dumps({"car16Down": since, "auctions": len(auctions), "changed": changed, "warnings": warnings}, ensure_ascii=False))
-    if tpe.hour == 9 and tpe.minute < 15:
-        sys.exit(f"car16 從 {parse_time(since).astimezone(TPE):%m/%d %H:%M} 起連不上，選牌資料沒有更新（每天 09:00 提醒一次）")
 
 
 def main():

@@ -362,6 +362,9 @@ a { color: inherit }
 .gd small { font-size: 11px; line-height: 1.3; color: var(--faint) }
 .summary .bad { color: var(--red-text) }
 #dataTime .down { display: block; font-size: 12px; color: var(--red-text) }
+.stopped { margin: 0 0 14px; padding: 12px 14px; border: 1px solid rgba(255, 92, 114, .45); border-radius: 12px; background: rgba(255, 92, 114, .08); font-size: 14px; line-height: 1.6; color: var(--text) }
+.stopped b { display: block; color: var(--red-text) }
+.stopped a { color: inherit; text-decoration: underline; text-underline-offset: 3px }
 .switch {
   grid-row: 1;
   grid-column: 2;
@@ -1007,6 +1010,7 @@ a { color: inherit }
 
   <main class="main">
     <section id="pickView" aria-label="選牌">
+      <div class="stopped" id="stopped" role="note" hidden></div>
       <div class="bar">
         <p class="summary" id="summaryText" aria-live="polite">讀取中…</p>
         <div class="bar-tools">
@@ -1435,9 +1439,9 @@ const meta = { sourceDate: null, prevDate: null, sourceUpdated: null };
 const store = { car: null, moto: null };
 const liveMeta = {};
 function typeMeta(t) {
-  if (liveMeta[t]) return liveMeta[t];
   const m = (store[groupOf(t)] || {}).meta || {};
-  return { date: m.sourceDate || null, prevDate: m.prevDate || null, time: m.sourceUpdated || null };
+  if (liveMeta[t]) return { ...liveMeta[t], down: m.down || null };
+  return { down: m.down || null, date: m.sourceDate || null, prevDate: m.prevDate || null, time: m.sourceUpdated || null };
 }
 const loading = {};
 
@@ -1626,7 +1630,8 @@ function prepare(data) {
   const list = normalize(raw.items, m);
   return {
     meta: m,
-    sig: String(data && (data.sourceSignature || data.updatedAt) || ""),
+    // 選號停止更新時 sourceSignature 不會變，要連標牌一起比，開著的網頁才會換成新的標牌
+    sig: String(data && (data.sourceSignature || data.updatedAt) || "") + (m.down ? "|" + JSON.stringify(data.auctions || []) : ""),
     items: list,
     counts: countTypes(list),
     removed: normalizeRemoved(raw.removed),
@@ -2164,8 +2169,11 @@ function renderPick() {
       (bad ? `<span class="nw bad">有 ${bad} 天讀取失敗，稍後再試</span>` : "");
   }
   else if (isFiltered()) s = countHTML(list.length, "面符合") + `<span class="nw">共 ${fmtN(tc.n)} 面</span>` + (birthOn() ? `<span class="nw xi">合喜用 ${xiNames(1)}</span>` : "");
-  else s = countHTML(list.length, "面可選") + (tm.prevDate && newCount ? `<span class="nw plus">${md(tm.date)} 新增 ${fmtN(newCount)}</span>` : "");
+  else s = countHTML(list.length, tm.down ? "面" : "面可選") + (tm.down ? `<span class="nw">${md(tm.date)} 當時可選</span>` : "") + (tm.prevDate && newCount ? `<span class="nw plus">${md(tm.date)} 新增 ${fmtN(newCount)}</span>` : "");
   $("summaryText").innerHTML = s;
+  const stop = $("stopped");
+  stop.hidden = !(loaded && tm.down && tm.time);
+  if (!stop.hidden) stop.innerHTML = `<b>選號資料已停止更新</b>號碼停在 ${fmtTime(tm.time)}，可能已經被選走。現在還能不能選，請到<a href="${MVDIS_PICK}" target="_blank" rel="noopener">監理服務網</a>確認。`;
   // 資料還沒到之前先佔好「新增」「被選走」的位置，資料到了才不會把下面擠下去
   const day = loaded ? tm.date : tpeParts(Date.now()).date;
   const goneBtn = $("removedOnly");
@@ -2641,7 +2649,7 @@ function updateTabCounts() {
 function showDataTime() {
   const t = typeMeta(state.type).time;
   const down = ((store[state.group] || {}).meta || {}).down;
-  if (t) $("dataTime").innerHTML = `更新時間：<b>${fmtTime(t)}</b>` + (down && !liveMeta[state.type] ? `<span class="down">選號資料來源暫停中，標牌照常更新</span>` : "");
+  if (t) $("dataTime").innerHTML = `更新時間：<b>${fmtTime(t)}</b>` + (down ? `<span class="down">選號已停止更新，標牌照常更新</span>` : "");
   $("checkNow").disabled = !loaded || checkingNow;
 }
 
@@ -3069,7 +3077,7 @@ async function refreshData(force, quiet) {
   if (!changed) return false;
   keepShown = shown;
   useGroup();
-  if (!quiet && meta.sourceUpdated) toast(`已更新到 ${fmtTime(meta.sourceUpdated)}`);
+  if (!quiet && meta.sourceUpdated && !typeMeta(state.type).down) toast(`已更新到 ${fmtTime(meta.sourceUpdated)}`);
   return true;
 }
 
@@ -3230,6 +3238,10 @@ async function checkNow() {
   setChecking(true, "檢查中");
   try {
     const own = await refreshData(true, true);
+    if (typeMeta(type).down) {
+      toast(own ? "標牌已更新，選號資料已停止更新" : "標牌已是最新，選號資料已停止更新");
+      return;
+    }
     const head = await car16("car-plate-finder", finderBody(type, 1, 1));
     const time = Date.parse(head.data && head.data.updatedTime);
     const total = head.meta && head.meta.total;
