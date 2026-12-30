@@ -1,7 +1,7 @@
 {
   "name": "選牌標牌",
   "short_name": "選牌標牌",
-  "description": "全台監理所站可選車牌號碼與標牌公告",
+  "description": "全台監理所站標牌公告與即時出價",
   "lang": "zh-TW",
   "start_url": "./",
   "scope": "./",

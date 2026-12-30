@@ -595,6 +595,7 @@ def car16_down(out_dir, prev_dir, err):
         if new_auc != (d.get("auctions") or []) or d.get("sourceDown") != since:
             d["auctions"] = new_auc
             d["sourceDown"] = since
+            d["updatedAt"] = now.isoformat(timespec="seconds")  # 頁面顯示的標牌更新時間
             d["warnings"] = warnings
             write_json(os.path.join(out_dir, f"{g}.json"), d)
             changed = True

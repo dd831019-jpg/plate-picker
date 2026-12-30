@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>選牌標牌｜全台可選車牌、標牌公告與即時出價</title>
-<meta name="description" content="全台監理所站可選車牌號碼、標牌公告與競標中的即時出價，可依數字吉凶、生辰喜忌篩選號碼。">
+<title>選牌標牌｜全台車牌標牌公告與即時出價</title>
+<meta name="description" content="全台監理所站的車牌標牌公告、競標時間與即時出價，汽車 8 種、機車 6 種，可加入行事曆提醒。">
 <meta name="theme-color" content="#121316">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="選牌標牌">
 <meta property="og:title" content="選牌標牌">
-<meta property="og:description" content="全台可選車牌、標牌公告與即時出價，附數字吉凶與生辰推薦">
+<meta property="og:description" content="全台車牌標牌公告、競標時間與即時出價">
 <meta property="og:url" content="https://dd831019-jpg.github.io/plate-picker/">
 <meta property="og:image" content="https://dd831019-jpg.github.io/plate-picker/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -181,6 +181,7 @@ a { color: inherit }
 .side { display: grid; gap: 14px; min-width: 0 }
 
 .switches { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.switches.one { grid-template-columns: 1fr }
 .seg2 { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--s1) }
 .seg2 button {
   display: flex;
@@ -923,18 +924,18 @@ a { color: inherit }
     <div class="brand">
       <svg class="mark" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#e31937"/><rect x="5" y="12" width="34" height="20" rx="4" fill="#fff" stroke="#111" stroke-width="2"/><text x="22" y="26.5" text-anchor="middle" font-size="11" font-weight="900" fill="#111" font-family="PingFang TC,Noto Sans TC,Microsoft JhengHei,sans-serif">選牌</text></svg>
       <div class="brand-txt">
-        <h1 class="brand-name">選牌標牌<span class="brand-sub">全台可選號碼與標牌公告</span></h1>
+        <h1 class="brand-name">選牌標牌<span class="brand-sub">全台標牌公告與即時出價</span></h1>
         <p class="upd" id="upd"><span id="dataTime">更新時間：—</span><button class="chk" id="checkNow" type="button" title="檢查有沒有最新資料" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span id="checkLabel">更新</span></button></p>
       </div>
     </div>
-    <button class="fav-open" id="favOpen" type="button" aria-haspopup="dialog" aria-label="我的收藏"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.4 2.9 4.5 6.6 4.1c2.1-.2 3.9.9 5.4 2.8 1.5-1.9 3.3-3 5.4-2.8 3.7.4 5.7 4.3 4.2 7.6C19.5 16.4 12 21 12 21z"/></svg><span class="lbl">收藏</span><span class="cnt" id="favBadge"></span></button>
+    <button class="fav-open" id="favOpen" type="button" hidden aria-haspopup="dialog" aria-label="我的收藏"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.4 2.9 4.5 6.6 4.1c2.1-.2 3.9.9 5.4 2.8 1.5-1.9 3.3-3 5.4-2.8 3.7.4 5.7 4.3 4.2 7.6C19.5 16.4 12 21 12 21z"/></svg><span class="lbl">收藏</span><span class="cnt" id="favBadge"></span></button>
   </div>
 </header>
 
 <div class="wrap layout">
   <section class="side" aria-label="車種與篩選">
-    <div class="switches">
-      <nav class="seg2 views" role="tablist" aria-label="頁面">
+    <div class="switches one">
+      <nav class="seg2 views" role="tablist" aria-label="頁面" hidden>
         <button role="tab" id="view-pick" data-view="pick" aria-selected="true">選牌</button>
         <button role="tab" id="view-bid" data-view="bid" aria-selected="false">標牌</button>
       </nav>
@@ -946,7 +947,7 @@ a { color: inherit }
 
     <div class="types" role="tablist" aria-label="車種" id="typeTabs"></div>
 
-    <section class="filters" id="pickFilters" aria-label="篩選號碼">
+    <section class="filters" id="pickFilters" aria-label="篩選號碼" hidden>
       <div class="place-row">
         <label class="field sel"><span class="fl">監理所／站</span><select id="place"></select></label>
         <button class="more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="moreFilters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>篩選<span class="more-n" id="moreN"></span></button>
@@ -1003,13 +1004,13 @@ a { color: inherit }
       </div>
     </section>
 
-    <section class="filters" id="bidFilters" aria-label="篩選標牌" hidden>
+    <section class="filters" id="bidFilters" aria-label="篩選標牌">
       <label class="field sel"><span class="fl">監理所／站</span><select id="bidPlace"></select></label>
     </section>
   </section>
 
   <main class="main">
-    <section id="pickView" aria-label="選牌">
+    <section id="pickView" aria-label="選牌" hidden>
       <div class="stopped" id="stopped" role="note" hidden></div>
       <div class="bar">
         <p class="summary" id="summaryText" aria-live="polite">讀取中…</p>
@@ -1035,7 +1036,7 @@ a { color: inherit }
       <div id="moreSentinel" aria-hidden="true"></div>
     </section>
 
-    <section id="bidView" aria-label="標牌" hidden>
+    <section id="bidView" aria-label="標牌">
       <div class="bar">
         <p class="summary" id="bidSummary" aria-live="polite">讀取中…</p>
         <div class="bar-tools">
@@ -1051,7 +1052,7 @@ a { color: inherit }
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p class="foot-src">資料來源：監理服務網等公開資料。資料可能有幾分鐘延遲，實際可選號碼、標牌與出價以<a href="https://www.mvdis.gov.tw/m3-emv/plate/index" target="_blank" rel="noopener">監理服務網</a>為準。</p>
+    <p class="foot-src">資料來源：監理服務網等公開資料。資料可能有幾分鐘延遲，實際標牌與出價以<a href="https://www.mvdis.gov.tw/m3-emv/plate/index" target="_blank" rel="noopener">監理服務網</a>為準。</p>
     <a class="foot-ad" id="footAd" href="https://not-normal.co/" target="_blank" rel="noopener"><b>NOTNORMAL</b><span id="footAdText">機車後照鏡・相機配件</span><i aria-hidden="true">›</i></a>
   </div>
 </footer>
@@ -1410,11 +1411,14 @@ const FAV_KEY = "ev-plates-favs";
 const TYPE_KEY = "ev-plates-type";
 const LUCK_KEY = "ev-plates-luck";
 const FIRST = 48;
+// 選牌已收起來（12/30 起選號來源停止提供）。要放回來：改成 true，並拿掉 HTML 裡
+// favOpen、.views、pickFilters、pickView 的 hidden 和 .switches 的 one，把 hidden 加回 bidFilters、bidView。
+const PICK = false;
 const CHUNK = 72;
 const CHECK_EVERY = 10 * 60 * 1000;
 
 const state = {
-  view: "pick",
+  view: PICK ? "pick" : "bid",
   group: "car",
   type: TYPES[0],
   place: "",
@@ -1624,6 +1628,7 @@ function prepare(data) {
     sourceDate: data && isDate(data.sourceDate) ? data.sourceDate : null,
     prevDate: data && isDate(data.previousSourceDate) ? data.previousSourceDate : null,
     sourceUpdated: t && !isNaN(t) ? t : null,
+    built: data && Date.parse(data.updatedAt) || null,
     down: data && typeof data.sourceDown === "string" ? Date.parse(data.sourceDown) || null : null
   };
   const raw = expandDoc(data);
@@ -2647,8 +2652,8 @@ function updateTabCounts() {
 }
 
 function showDataTime() {
-  const t = typeMeta(state.type).time;
-  const down = ((store[state.group] || {}).meta || {}).down;
+  const m = (store[state.group] || {}).meta || {}, down = PICK && m.down;
+  const t = PICK ? typeMeta(state.type).time : m.built;
   if (t) $("dataTime").innerHTML = `更新時間：<b>${fmtTime(t)}</b>` + (down ? `<span class="down">選號已停止更新，標牌照常更新</span>` : "");
   $("checkNow").disabled = !loaded || checkingNow;
 }
@@ -2753,7 +2758,7 @@ function syncUrl() {
 
 function readUrl() {
   const q = new URLSearchParams(location.search);
-  state.view = q.get("v") === "bid" || location.hash === "#bid" ? "bid" : "pick";
+  state.view = !PICK || q.get("v") === "bid" || location.hash === "#bid" ? "bid" : "pick";
   const t = q.get("t");
   if (TYPES.includes(t)) {
     state.type = t;
@@ -3077,7 +3082,8 @@ async function refreshData(force, quiet) {
   if (!changed) return false;
   keepShown = shown;
   useGroup();
-  if (!quiet && meta.sourceUpdated && !typeMeta(state.type).down) toast(`已更新到 ${fmtTime(meta.sourceUpdated)}`);
+  if (!PICK && !quiet) toast("標牌已更新");
+  if (PICK && !quiet && meta.sourceUpdated && !typeMeta(state.type).down) toast(`已更新到 ${fmtTime(meta.sourceUpdated)}`);
   return true;
 }
 
@@ -3216,7 +3222,7 @@ async function saveLive(type, time, rows, aucs) {
 }
 
 async function restoreLive(group) {
-  if (!window.caches || !store[group]) return;
+  if (!PICK || !window.caches || !store[group]) return;
   try {
     const c = await caches.open(LIVE_CACHE);
     for (const t of GROUPS[group]) {
@@ -3238,6 +3244,10 @@ async function checkNow() {
   setChecking(true, "檢查中");
   try {
     const own = await refreshData(true, true);
+    if (!PICK) {
+      toast(own ? "標牌已更新" : "標牌已是最新");
+      return;
+    }
     if (typeMeta(type).down) {
       toast(own ? "標牌已更新，選號資料已停止更新" : "標牌已是最新，選號資料已停止更新");
       return;
@@ -3268,7 +3278,7 @@ async function checkNow() {
     useGroup();
     toast(`已更新到 ${fmtTime(time)}`);
   } catch (e) {
-    toast("選號資料暫時連不上，請稍後再試");
+    toast(PICK ? "選號資料暫時連不上，請稍後再試" : "暫時連不上，請稍後再試");
   } finally {
     checkingNow = false;
     setChecking(false);
